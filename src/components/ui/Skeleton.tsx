@@ -1,0 +1,190 @@
+'use client';
+
+import { cn } from '@/lib/utils';
+
+interface SkeletonProps {
+  className?: string;
+  variant?: 'default' | 'shimmer' | 'pulse';
+  children?: React.ReactNode;
+}
+
+export function Skeleton({ 
+  className, 
+  variant = 'default',
+  children,
+  ...props 
+}: SkeletonProps) {
+  const baseClasses = 'bg-primary/10 rounded';
+  
+  const variantClasses = {
+    default: 'animate-pulse',
+    shimmer: 'animate-shimmer',
+    pulse: 'animate-pulse-scale',
+  };
+
+  return (
+    <div
+      className={cn(
+        baseClasses,
+        variantClasses[variant],
+        className
+      )}
+      {...props}
+    >
+      {children}
+    </div>
+  );
+}
+
+// Product Card Skeleton
+export function ProductCardSkeleton() {
+  return (
+    <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+      <Skeleton className="aspect-square" variant="shimmer" />
+      <div className="p-3 sm:p-4 space-y-3">
+        <Skeleton className="h-4 w-16" />
+        <Skeleton className="h-5 w-full" />
+        <Skeleton className="h-4 w-3/4" />
+        <div className="flex items-center gap-2">
+          <Skeleton className="h-6 w-20" />
+          <Skeleton className="h-4 w-16" />
+        </div>
+        <Skeleton className="h-4 w-12" />
+      </div>
+    </div>
+  );
+}
+
+// Product Detail Skeleton
+export function ProductDetailSkeleton() {
+  return (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 lg:py-12">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8 lg:gap-12 xl:gap-16">
+        {/* Image Gallery Skeleton */}
+        <div className="space-y-4">
+          <Skeleton className="aspect-square rounded-lg" variant="shimmer" />
+          <div className="flex gap-2">
+            {Array.from({ length: 4 }).map((_, index) => (
+              <Skeleton key={index} className="w-16 h-16 sm:w-20 sm:h-20 rounded-lg" />
+            ))}
+          </div>
+        </div>
+
+        {/* Product Info Skeleton */}
+        <div className="space-y-6 lg:space-y-8">
+          <div>
+            <div className="flex items-center gap-3 mb-2">
+              <Skeleton className="h-4 w-16" />
+              <Skeleton className="h-6 w-12 rounded-full" />
+              <Skeleton className="h-4 w-20" />
+            </div>
+            <Skeleton className="h-8 sm:h-10 lg:h-12 w-full mb-4" />
+            <div className="flex items-center gap-3 mb-4">
+              <Skeleton className="h-8 sm:h-10 lg:h-12 w-32" />
+              <Skeleton className="h-6 w-20" />
+              <Skeleton className="h-6 w-16 rounded-full" />
+            </div>
+            <Skeleton className="h-5 w-20" />
+          </div>
+
+          {/* Description Skeleton */}
+          <div>
+            <Skeleton className="h-6 w-32 mb-3" />
+            <div className="space-y-2">
+              <Skeleton className="h-4 w-full" />
+              <Skeleton className="h-4 w-full" />
+              <Skeleton className="h-4 w-3/4" />
+            </div>
+          </div>
+
+          {/* Specifications Skeleton */}
+          <div>
+            <Skeleton className="h-6 w-40 mb-4" />
+            <div className="bg-gray-50 rounded-lg p-4 lg:p-6">
+              <div className="space-y-3">
+                {Array.from({ length: 5 }).map((_, index) => (
+                  <div key={index} className="flex justify-between py-2">
+                    <Skeleton className="h-4 w-24" />
+                    <Skeleton className="h-4 w-32" />
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* CTA Button Skeleton */}
+          <div className="pt-6 border-t border-gray-200">
+            <Skeleton className="h-12 w-full rounded-lg" />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// Grid Skeleton
+export function ProductGridSkeleton({ count = 10 }: { count?: number }) {
+  return (
+    <div className="p-4 sm:p-6 lg:p-8">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4 sm:gap-6 lg:gap-8">
+        {Array.from({ length: count }).map((_, index) => (
+          <ProductCardSkeleton key={index} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// Search/Filter Skeleton
+export function FilterSkeleton() {
+  return (
+    <div className="bg-white border-b border-gray-200 p-4 sm:p-6">
+      <div className="max-w-7xl mx-auto">
+        <div className="flex flex-col lg:flex-row gap-4 lg:gap-6">
+          <Skeleton className="h-10 flex-1" />
+          <div className="flex gap-2 flex-wrap">
+            <Skeleton className="h-10 w-24" />
+            <Skeleton className="h-10 w-32" />
+            <Skeleton className="h-10 w-28" />
+            <Skeleton className="h-10 w-20" />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// Empty State Component
+interface EmptyStateProps {
+  title: string;
+  description: string;
+  action?: React.ReactNode;
+  icon?: React.ReactNode;
+}
+
+export function EmptyState({ title, description, action, icon }: EmptyStateProps) {
+  return (
+    <div className="flex flex-col items-center justify-center min-h-[400px] p-8 text-center">
+      <div className="mb-6">
+        {icon || (
+          <svg
+            className="w-16 h-16 text-gray-400 mx-auto"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={1.5}
+              d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"
+            />
+          </svg>
+        )}
+      </div>
+      <h3 className="text-xl font-semibold text-gray-900 mb-2">{title}</h3>
+      <p className="text-gray-600 mb-6 max-w-md">{description}</p>
+      {action && <div>{action}</div>}
+    </div>
+  );
+}

@@ -1,0 +1,58 @@
+export interface Product {
+  id: string;
+  name: string;
+  brand: 'Apple' | 'Samsung' | 'Google' | 'LG';
+  category: 'mobile' | 'desktop' | 'monitor';
+  condition: 'new' | 'used';
+  price: number;
+  originalPrice?: number; // for used items
+  images: string[];
+  specifications: Record<string, string>;
+  description: string;
+  inStock: boolean;
+}
+
+export interface FilterOptions {
+  brands: string[];
+  categories: string[];
+  conditions: string[];
+  priceRange: [number, number];
+}
+
+// Additional interfaces for component props and state management
+export interface SearchState {
+  query: string;
+  filters: FilterOptions;
+  sortBy: 'price-asc' | 'price-desc' | 'name' | 'newest';
+}
+
+export interface WhatsAppMessage {
+  productId?: string;
+  productName?: string;
+  price?: number;
+  condition?: string;
+  messageType: 'general' | 'product-specific';
+}
+
+export interface ProductCardProps {
+  product: Product;
+  onProductClick?: (product: Product) => void;
+}
+
+export interface ProductGridProps {
+  products: Product[];
+  loading?: boolean;
+  onProductClick?: (product: Product) => void;
+}
+
+export interface FilterBarProps {
+  filters: FilterOptions;
+  onFiltersChange: (filters: FilterOptions) => void;
+  onClearFilters: () => void;
+}
+
+export interface SearchBarProps {
+  query: string;
+  onQueryChange: (query: string) => void;
+  placeholder?: string;
+}
