@@ -34,9 +34,9 @@ export interface PaystackResponse {
 
 // Paystack configuration
 export const paystackConfig = {
-  publicKey: process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY || '',
-  secretKey: process.env.PAYSTACK_SECRET_KEY || '',
-  baseUrl: 'https://api.paystack.co',
+  publicKey: process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY || "",
+  secretKey: process.env.PAYSTACK_SECRET_KEY || "",
+  baseUrl: "https://api.paystack.co",
 };
 
 // Payment initialization data
@@ -57,7 +57,7 @@ export interface PaymentVerificationResponse {
   data: {
     id: number;
     domain: string;
-    status: 'success' | 'failed' | 'abandoned';
+    status: "success" | "failed" | "abandoned";
     reference: string;
     amount: number;
     message: string | null;
@@ -92,7 +92,7 @@ export interface PaymentVerificationResponse {
 }
 
 // Generate unique payment reference
-export const generatePaymentReference = (prefix: string = 'PAY'): string => {
+export const generatePaymentReference = (prefix: string = "PAY"): string => {
   const timestamp = Date.now();
   const random = Math.random().toString(36).substring(2, 8).toUpperCase();
   return `${prefix}_${timestamp}_${random}`;
@@ -109,7 +109,9 @@ export const convertFromKobo = (amount: number): number => {
 };
 
 // Initialize payment with Paystack
-export const initializePayment = async (data: PaymentInitData): Promise<{
+export const initializePayment = async (
+  data: PaymentInitData,
+): Promise<{
   status: boolean;
   message: string;
   data?: {
@@ -119,57 +121,75 @@ export const initializePayment = async (data: PaymentInitData): Promise<{
   };
 }> => {
   try {
-    const response = await fetch(`${paystackConfig.baseUrl}/transaction/initialize`, {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${paystackConfig.secretKey}`,
-        'Content-Type': 'application/json',
+    const response = await fetch(
+      `${paystackConfig.baseUrl}/transaction/initialize`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${paystackConfig.secretKey}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          ...data,
+          amount: convertToKobo(data.amount),
+          reference: data.reference || generatePaymentReference(),
+          currency: data.currency || "NGN",
+          channels: data.channels || [
+            "card",
+            "bank",
+            "ussd",
+            "qr",
+            "mobile_money",
+            "bank_transfer",
+          ],
+        }),
       },
-      body: JSON.stringify({
-        ...data,
-        amount: convertToKobo(data.amount),
-        reference: data.reference || generatePaymentReference(),
-        currency: data.currency || 'NGN',
-        channels: data.channels || ['card', 'bank', 'ussd', 'qr', 'mobile_money', 'bank_transfer'],
-      }),
-    });
+    );
 
     const result = await response.json();
-    
+
     if (!response.ok) {
-      throw new Error(result.message || 'Payment initialization failed');
+      throw new Error(result.message || "Payment initialization failed");
     }
 
     return result;
   } catch (error) {
-    console.error('Payment initialization error:', error);
+    console.error("Payment initialization error:", error);
     return {
       status: false,
-      message: error instanceof Error ? error.message : 'Payment initialization failed',
+      message:
+        error instanceof Error
+          ? error.message
+          : "Payment initialization failed",
     };
   }
 };
 
 // Verify payment with Paystack
-export const verifyPayment = async (reference: string): Promise<PaymentVerificationResponse> => {
+export const verifyPayment = async (
+  reference: string,
+): Promise<PaymentVerificationResponse> => {
   try {
-    const response = await fetch(`${paystackConfig.baseUrl}/transaction/verify/${reference}`, {
-      method: 'GET',
-      headers: {
-        'Authorization': `Bearer ${paystackConfig.secretKey}`,
-        'Content-Type': 'application/json',
+    const response = await fetch(
+      `${paystackConfig.baseUrl}/transaction/verify/${reference}`,
+      {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${paystackConfig.secretKey}`,
+          "Content-Type": "application/json",
+        },
       },
-    });
+    );
 
     const result = await response.json();
-    
+
     if (!response.ok) {
-      throw new Error(result.message || 'Payment verification failed');
+      throw new Error(result.message || "Payment verification failed");
     }
 
     return result;
   } catch (error) {
-    console.error('Payment verification error:', error);
+    console.error("Payment verification error:", error);
     throw error;
   }
 };
@@ -184,22 +204,24 @@ export const loadPaystackScript = (): Promise<void> => {
     }
 
     // Check if script tag already exists
-    const existingScript = document.getElementById('paystack-inline-js');
+    const existingScript = document.getElementById("paystack-inline-js");
     if (existingScript) {
-      existingScript.addEventListener('load', () => resolve());
-      existingScript.addEventListener('error', () => reject(new Error('Failed to load Paystack script')));
+      existingScript.addEventListener("load", () => resolve());
+      existingScript.addEventListener("error", () =>
+        reject(new Error("Failed to load Paystack script")),
+      );
       return;
     }
 
     // Create and load script
-    const script = document.createElement('script');
-    script.id = 'paystack-inline-js';
-    script.src = 'https://js.paystack.co/v1/inline.js';
+    const script = document.createElement("script");
+    script.id = "paystack-inline-js";
+    script.src = "https://js.paystack.co/v1/inline.js";
     script.async = true;
-    
+
     script.onload = () => resolve();
-    script.onerror = () => reject(new Error('Failed to load Paystack script'));
-    
+    script.onerror = () => reject(new Error("Failed to load Paystack script"));
+
     document.head.appendChild(script);
   });
 };
@@ -213,6 +235,7 @@ export const initializePaystackInline = async (options: {
   onClose: () => void;
   metadata?: Record<string, any>;
 }): Promise<void> => {
+  console.log({ type: typeof options.onSuccess });
   try {
     // Ensure Paystack script is loaded
     await loadPaystackScript();
@@ -229,8 +252,8 @@ export const initializePaystackInline = async (options: {
       email: options.email,
       amount: convertToKobo(options.amount),
       ref: options.reference,
-      currency: 'NGN',
-      channels: ['card', 'bank', 'ussd', 'qr', 'mobile_money', 'bank_transfer'],
+      currency: "NGN",
+      channels: ["card", "bank", "ussd", "qr", "mobile_money", "bank_transfer"],
       metadata: options.metadata || {},
       callback: options.onSuccess,
       onClose: options.onClose,
@@ -239,36 +262,42 @@ export const initializePaystackInline = async (options: {
     // Open payment modal
     handler.openIframe();
   } catch (error) {
-    console.error('Paystack inline initialization error:', error);
+    console.error("Paystack inline initialization error:", error);
     throw error;
   }
 };
 
 // Validate payment amount
-export const validatePaymentAmount = (amount: number): { isValid: boolean; error?: string } => {
+export const validatePaymentAmount = (
+  amount: number,
+): { isValid: boolean; error?: string } => {
   if (amount <= 0) {
-    return { isValid: false, error: 'Amount must be greater than zero' };
+    return { isValid: false, error: "Amount must be greater than zero" };
   }
-  
+
   if (amount < 1) {
-    return { isValid: false, error: 'Minimum payment amount is ₦1' };
+    return { isValid: false, error: "Minimum payment amount is ₦1" };
   }
-  
+
   if (amount > 10000000) {
-    return { isValid: false, error: 'Maximum payment amount is ₦10,000,000' };
+    return { isValid: false, error: "Maximum payment amount is ₦10,000,000" };
   }
-  
+
   return { isValid: true };
 };
 
 // Format currency for display
-export const formatCurrency = (amount: number, currency: string = 'NGN'): string => {
-  const formatter = new Intl.NumberFormat('en-NG', {
-    style: 'currency',
+export const formatCurrency = (
+  amount: number,
+  currency: string = "NGN",
+): string => {
+  const formatter = new Intl.NumberFormat("en-NG", {
+    style: "currency",
     currency: currency,
     minimumFractionDigits: 0,
     maximumFractionDigits: 2,
   });
-  
+
   return formatter.format(amount);
 };
+
