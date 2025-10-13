@@ -58,7 +58,7 @@ export default function SortDropdown({ sortBy, onSortChange }: SortDropdownProps
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 z-50 mt-2 w-56 lg:w-64 bg-white border border-gray-200 rounded-lg shadow-lg lg:shadow-xl">
+        <div className="absolute right-0 z-[55] mt-2 w-56 lg:w-64 bg-white border border-gray-200 rounded-lg shadow-lg lg:shadow-xl">
           <div className="py-1 lg:py-2">
             {sortOptions.map((option) => (
               <button
@@ -66,8 +66,8 @@ export default function SortDropdown({ sortBy, onSortChange }: SortDropdownProps
                 onClick={() => handleSortSelect(option.value)}
                 className={`w-full px-4 py-2 lg:px-5 lg:py-3 text-left text-sm lg:text-base hover:bg-gray-50 transition-colors touch-manipulation min-h-[44px] flex items-center ${
                   sortBy === option.value
-                    ? 'bg-primary bg-opacity-10 text-primary font-medium'
-                    : 'text-gray-700'
+                    ? 'bg-primary/10 text-primary font-semibold'
+                    : 'text-gray-700 hover:text-gray-900'
                 }`}
               >
                 <span className="flex-1">{option.label}</span>

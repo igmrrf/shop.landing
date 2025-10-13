@@ -1,34 +1,30 @@
-'use client';
+"use client";
 
-import { cn } from '@/lib/utils';
+import { cn } from "@/lib/utils";
 
 interface SkeletonProps {
   className?: string;
-  variant?: 'default' | 'shimmer' | 'pulse';
+  variant?: "default" | "shimmer" | "pulse";
   children?: React.ReactNode;
 }
 
-export function Skeleton({ 
-  className, 
-  variant = 'default',
+export function Skeleton({
+  className,
+  variant = "default",
   children,
-  ...props 
+  ...props
 }: SkeletonProps) {
-  const baseClasses = 'bg-primary/10 rounded';
-  
+  const baseClasses = "bg-primary/10 rounded";
+
   const variantClasses = {
-    default: 'animate-pulse',
-    shimmer: 'animate-shimmer',
-    pulse: 'animate-pulse-scale',
+    default: "animate-pulse",
+    shimmer: "animate-shimmer",
+    pulse: "animate-pulse-scale",
   };
 
   return (
     <div
-      className={cn(
-        baseClasses,
-        variantClasses[variant],
-        className
-      )}
+      className={cn(baseClasses, variantClasses[variant], className)}
       {...props}
     >
       {children}
@@ -65,7 +61,10 @@ export function ProductDetailSkeleton() {
           <Skeleton className="aspect-square rounded-lg" variant="shimmer" />
           <div className="flex gap-2">
             {Array.from({ length: 4 }).map((_, index) => (
-              <Skeleton key={index} className="w-16 h-16 sm:w-20 sm:h-20 rounded-lg" />
+              <Skeleton
+                key={index}
+                className="w-16 h-16 sm:w-20 sm:h-20 rounded-lg"
+              />
             ))}
           </div>
         </div>
@@ -154,6 +153,113 @@ export function FilterSkeleton() {
   );
 }
 
+// Cart Item Skeleton
+export function CartItemSkeleton() {
+  return (
+    <div className="flex items-start space-x-4 py-4 border-b border-gray-200">
+      <Skeleton className="w-16 h-16 rounded-lg" variant="shimmer" />
+      <div className="flex-1 space-y-2">
+        <Skeleton className="h-4 w-3/4" />
+        <Skeleton className="h-3 w-1/2" />
+        <div className="flex items-center justify-between mt-2">
+          <div className="flex items-center space-x-2">
+            <Skeleton className="h-4 w-16" />
+            <Skeleton className="h-3 w-8" />
+          </div>
+          <div className="flex items-center space-x-2">
+            <Skeleton className="w-6 h-6 rounded-full" />
+            <Skeleton className="h-4 w-6" />
+            <Skeleton className="w-6 h-6 rounded-full" />
+          </div>
+        </div>
+        <div className="flex items-center justify-between">
+          <Skeleton className="h-4 w-20" />
+          <Skeleton className="w-4 h-4" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// Cart Sidebar Loading State
+export function CartSidebarSkeleton() {
+  return (
+    <div className="p-4">
+      <div className="space-y-0">
+        {Array.from({ length: 3 }).map((_, index) => (
+          <CartItemSkeleton key={index} />
+        ))}
+      </div>
+      <div className="mt-6 pt-4 border-t border-gray-200">
+        <div className="flex items-center justify-between mb-4">
+          <Skeleton className="h-5 w-32" />
+          <Skeleton className="h-6 w-24" />
+        </div>
+        <Skeleton className="h-12 w-full rounded-lg" />
+      </div>
+    </div>
+  );
+}
+
+// Loading Button Component
+interface LoadingButtonProps {
+  isLoading?: boolean;
+  loadingText?: string;
+  children: React.ReactNode;
+  className?: string;
+  disabled?: boolean;
+  onClick?: () => void;
+}
+
+export function LoadingButton({
+  isLoading = false,
+  loadingText = "Loading...",
+  children,
+  className = "",
+  disabled = false,
+  onClick,
+  ...props
+}: LoadingButtonProps) {
+  return (
+    <button
+      className={cn(
+        "disabled:opacity-50 disabled:cursor-not-allowed",
+        className,
+      )}
+      disabled={disabled || isLoading}
+      onClick={onClick}
+      {...props}
+    >
+      {isLoading ? (
+        <div className="flex items-center justify-center gap-2">
+          <svg
+            className="animate-spin h-4 w-4 text-current"
+            fill="none"
+            viewBox="0 0 24 24"
+          >
+            <circle
+              className="opacity-25"
+              cx="12"
+              cy="12"
+              r="10"
+              stroke="currentColor"
+              strokeWidth="4"
+            />
+            <path
+              className="opacity-75"
+              fill="currentColor"
+              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+            />
+          </svg>
+          <span className="whitespace-nowrap">{loadingText}</span>
+        </div>
+      ) : (
+        children
+      )}
+    </button>
+  );
+}
+
 // Empty State Component
 interface EmptyStateProps {
   title: string;
@@ -162,7 +268,12 @@ interface EmptyStateProps {
   icon?: React.ReactNode;
 }
 
-export function EmptyState({ title, description, action, icon }: EmptyStateProps) {
+export function EmptyState({
+  title,
+  description,
+  action,
+  icon,
+}: EmptyStateProps) {
   return (
     <div className="flex flex-col items-center justify-center min-h-[400px] p-8 text-center">
       <div className="mb-6">
@@ -188,3 +299,4 @@ export function EmptyState({ title, description, action, icon }: EmptyStateProps
     </div>
   );
 }
+

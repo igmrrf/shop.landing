@@ -2,8 +2,9 @@
 
 // WhatsApp Configuration
 export const WHATSAPP_CONFIG = {
-  // Default phone number - should be overridden via environment variables
-  PHONE_NUMBER: process.env.NEXT_PUBLIC_WHATSAPP_PHONE || '1234567890',
+  // Phone number for WhatsApp contact (as specified in requirements)
+  phoneNumber: process.env.NEXT_PUBLIC_WHATSAPP_PHONE || '+2348137045484',
+  PHONE_NUMBER: process.env.NEXT_PUBLIC_WHATSAPP_PHONE || '+2348137045484',
   
   // Message templates
   TEMPLATES: {

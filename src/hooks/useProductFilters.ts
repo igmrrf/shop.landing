@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback, useEffect } from 'react';
+import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Product, FilterOptions } from '@/lib/types';
 import { filterProducts, sortProducts } from '@/lib/utils';
@@ -8,6 +8,8 @@ import { useDebounce } from './useDebounce';
 interface UseProductFiltersProps {
   products: Product[];
   enableUrlState?: boolean;
+  initialFilters?: FilterOptions;
+  initialSortBy?: 'price-asc' | 'price-desc' | 'name' | 'newest';
 }
 
 interface UseProductFiltersReturn {
@@ -31,50 +33,71 @@ interface UseProductFiltersReturn {
 
 export function useProductFilters({ 
   products, 
-  enableUrlState = true 
+  enableUrlState = true,
+  initialFilters,
+  initialSortBy
 }: UseProductFiltersProps): UseProductFiltersReturn {
   const router = useRouter();
   const searchParams = useSearchParams();
   const priceRange = getPriceRange();
   
-  // Initialize state from URL params if enabled
-  const getInitialState = useCallback(() => {
-    if (!enableUrlState) {
-      return {
-        query: '',
-        filters: {
-          brands: [],
-          categories: [],
-          conditions: [],
-          priceRange
-        },
-        sortBy: 'newest' as const
-      };
+  // Create default values
+  const defaultFilters = useMemo(() => initialFilters || {
+    brands: [],
+    categories: [],
+    conditions: [],
+    priceRange
+  }, [initialFilters, priceRange]);
+  
+  const defaultSortBy = initialSortBy || 'newest';
+  
+  // Initialize state with default values
+  const [query, setQueryState] = useState('');
+  const [filters, setFiltersState] = useState<FilterOptions>(defaultFilters);
+  const [sortBy, setSortByState] = useState<'price-asc' | 'price-desc' | 'name' | 'newest'>(defaultSortBy);
+  
+  // Track user interactions to prevent circular updates
+  const [hasUserInteracted, setHasUserInteracted] = useState(false);
+  const isInitializedRef = useRef(false);
+  
+  // Temporarily disable URL reading to prevent infinite loop
+  // TODO: Re-implement URL reading with a better approach
+  useEffect(() => {
+    if (!isInitializedRef.current) {
+      // if (enableUrlState) {
+      //   const urlQuery = searchParams.get('q') || '';
+      //   const urlBrands = searchParams.get('brands')?.split(',').filter(Boolean) || [];
+      //   const urlCategories = searchParams.get('categories')?.split(',').filter(Boolean) || [];
+      //   const urlConditions = searchParams.get('conditions')?.split(',').filter(Boolean) || [];
+      //   const urlMinPrice = Number(searchParams.get('minPrice')) || priceRange[0];
+      //   const urlMaxPrice = Number(searchParams.get('maxPrice')) || priceRange[1];
+      //   const urlSortBy = (searchParams.get('sort') as any) || 'newest';
+
+      //   setQueryState(urlQuery);
+      //   setFiltersState({
+      //     brands: urlBrands,
+      //     categories: urlCategories,
+      //     conditions: urlConditions,
+      //     priceRange: [urlMinPrice, urlMaxPrice] as [number, number]
+      //   });
+      //   setSortByState(urlSortBy);
+      // }
+      isInitializedRef.current = true;
     }
+  }, []); // Empty dependency array - only run once on mount
 
-    const urlQuery = searchParams.get('q') || '';
-    const urlBrands = searchParams.get('brands')?.split(',').filter(Boolean) || [];
-    const urlCategories = searchParams.get('categories')?.split(',').filter(Boolean) || [];
-    const urlConditions = searchParams.get('conditions')?.split(',').filter(Boolean) || [];
-    const urlMinPrice = Number(searchParams.get('minPrice')) || priceRange[0];
-    const urlMaxPrice = Number(searchParams.get('maxPrice')) || priceRange[1];
-    const urlSortBy = (searchParams.get('sort') as any) || 'newest';
+  // Update local state when initial values change (from global state hydration)
+  useEffect(() => {
+    if (initialFilters && !hasUserInteracted && isInitializedRef.current) {
+      setFiltersState(initialFilters);
+    }
+  }, [initialFilters, hasUserInteracted]);
 
-    return {
-      query: urlQuery,
-      filters: {
-        brands: urlBrands,
-        categories: urlCategories,
-        conditions: urlConditions,
-        priceRange: [urlMinPrice, urlMaxPrice] as [number, number]
-      },
-      sortBy: urlSortBy
-    };
-  }, [searchParams, priceRange, enableUrlState]);
-
-  const [query, setQueryState] = useState(getInitialState().query);
-  const [filters, setFiltersState] = useState<FilterOptions>(getInitialState().filters);
-  const [sortBy, setSortByState] = useState<'price-asc' | 'price-desc' | 'name' | 'newest'>(getInitialState().sortBy);
+  useEffect(() => {
+    if (initialSortBy && !hasUserInteracted && isInitializedRef.current) {
+      setSortByState(initialSortBy);
+    }
+  }, [initialSortBy, hasUserInteracted]);
 
   // Debounce query for better performance
   const debouncedQuery = useDebounce(query, 300);
@@ -94,17 +117,27 @@ export function useProductFilters({
     if (newSortBy !== 'newest') params.set('sort', newSortBy);
 
     const newUrl = params.toString() ? `?${params.toString()}` : window.location.pathname;
-    router.replace(newUrl, { scroll: false });
+    
+    // Only update if URL actually changed
+    if (newUrl !== window.location.pathname + window.location.search) {
+      requestAnimationFrame(() => {
+        router.replace(newUrl, { scroll: false });
+      });
+    }
   }, [enableUrlState, router, priceRange]);
 
-  // Only update URL when user actions change state, not on initial load
-  const [hasUserInteracted, setHasUserInteracted] = useState(false);
-  
-  useEffect(() => {
-    if (hasUserInteracted) {
-      updateUrl(query, filters, sortBy);
-    }
-  }, [query, filters, sortBy, updateUrl, hasUserInteracted]);
+  // Temporarily disable URL updates to prevent infinite loop
+  // TODO: Re-implement URL sync with a better approach
+  // useEffect(() => {
+  //   if (hasUserInteracted && isInitializedRef.current) {
+  //     // Add a small delay to prevent rapid URL updates
+  //     const timeoutId = setTimeout(() => {
+  //       updateUrl(query, filters, sortBy);
+  //     }, 100);
+  //     
+  //     return () => clearTimeout(timeoutId);
+  //   }
+  // }, [query, filters, sortBy, hasUserInteracted, updateUrl]);
 
   // Filter and sort products
   const filteredProducts = useMemo(() => {

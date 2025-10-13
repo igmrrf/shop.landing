@@ -1,0 +1,83 @@
+<svg width="1200" height="600" viewBox="0 0 1200 600" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background gradient -->
+  <defs>
+    <linearGradient id="twitterBgGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#1f2937;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#374151;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="twitterAccentGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#fbbf24;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#f59e0b;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  
+  <!-- Background -->
+  <rect width="1200" height="600" fill="url(#twitterBgGradient)"/>
+  
+  <!-- Circuit pattern background -->
+  <g opacity="0.1">
+    <circle cx="100" cy="100" r="2" fill="#60a5fa"/>
+    <circle cx="300" cy="150" r="2" fill="#60a5fa"/>
+    <circle cx="500" cy="80" r="2" fill="#60a5fa"/>
+    <circle cx="700" cy="120" r="2" fill="#60a5fa"/>
+    <circle cx="900" cy="100" r="2" fill="#60a5fa"/>
+    <circle cx="1100" cy="140" r="2" fill="#60a5fa"/>
+    
+    <line x1="100" y1="100" x2="300" y2="150" stroke="#60a5fa" stroke-width="1"/>
+    <line x1="300" y1="150" x2="500" y2="80" stroke="#60a5fa" stroke-width="1"/>
+    <line x1="500" y1="80" x2="700" y2="120" stroke="#60a5fa" stroke-width="1"/>
+    <line x1="700" y1="120" x2="900" y2="100" stroke="#60a5fa" stroke-width="1"/>
+    <line x1="900" y1="100" x2="1100" y2="140" stroke="#60a5fa" stroke-width="1"/>
+  </g>
+  
+  <!-- Centered content -->
+  <g transform="translate(600, 300)">
+    <!-- Main logo/icon -->
+    <g transform="translate(-200, -100)">
+      <circle cx="50" cy="50" r="40" fill="url(#twitterAccentGradient)"/>
+      <path d="M25 20L75 50H50L75 80L25 50H50L25 20Z" fill="#1f2937"/>
+    </g>
+    
+    <!-- Brand name -->
+    <text x="-120" y="-20" font-family="Arial, sans-serif" font-size="64" font-weight="bold" fill="white" text-anchor="middle">Hikari</text>
+    
+    <!-- Tagline -->
+    <text x="-120" y="20" font-family="Arial, sans-serif" font-size="28" fill="#d1d5db" text-anchor="middle">Electronics Store</text>
+    
+    <!-- Description -->
+    <text x="-120" y="70" font-family="Arial, sans-serif" font-size="24" fill="#9ca3af" text-anchor="middle">Latest Electronics • Top Brands • Best Prices</text>
+  </g>
+  
+  <!-- Product showcase -->
+  <g transform="translate(200, 400)">
+    <!-- Phone -->
+    <rect x="0" y="0" width="30" height="50" rx="6" fill="#60a5fa" opacity="0.9"/>
+    <rect x="3" y="8" width="24" height="30" fill="#1f2937"/>
+    
+    <!-- Laptop -->
+    <g transform="translate(100, 5)">
+      <rect x="0" y="15" width="50" height="25" rx="2" fill="#60a5fa" opacity="0.9"/>
+      <rect x="3" y="18" width="44" height="19" fill="#1f2937"/>
+      <rect x="20" y="40" width="10" height="2" fill="#60a5fa" opacity="0.9"/>
+    </g>
+    
+    <!-- Monitor -->
+    <g transform="translate(200, 0)">
+      <rect x="0" y="0" width="60" height="35" rx="2" fill="#60a5fa" opacity="0.9"/>
+      <rect x="3" y="3" width="54" height="29" fill="#1f2937"/>
+      <rect x="25" y="35" width="10" height="10" fill="#60a5fa" opacity="0.9"/>
+      <rect x="15" y="45" width="30" height="3" fill="#60a5fa" opacity="0.9"/>
+    </g>
+    
+    <!-- Tablet -->
+    <g transform="translate(320, 5)">
+      <rect x="0" y="0" width="40" height="30" rx="4" fill="#60a5fa" opacity="0.9"/>
+      <rect x="3" y="3" width="34" height="24" fill="#1f2937"/>
+    </g>
+    
+    <!-- Headphones -->
+    <g transform="translate(420, 10)">
+      <path d="M10 0C4 0 0 4 0 10V20C0 22 2 24 4 24H6C8 24 10 22 10 20V15C10 13 8 11 6 11H4V10C4 6 6 4 10 4C14 4 16 6 16 10V11H14C12 11 10 13 10 15V20C10 22 12 24 14 24H16C18 24 20 22 20 20V10C20 4 16 0 10 0Z" fill="#60a5fa" opacity="0.9"/>
+    </g>
+  </g>
+</svg>

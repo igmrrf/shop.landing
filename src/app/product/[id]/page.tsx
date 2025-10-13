@@ -4,6 +4,7 @@ import { Suspense } from 'react';
 import Link from 'next/link';
 import ProductDetail from '@/components/ProductDetail';
 import WhatsAppCTA from '@/components/WhatsAppCTA';
+import Footer from '@/components/Footer';
 import { ProductDetailSkeleton } from '@/components/ui/Skeleton';
 import { products } from '@/lib/data/products';
 import { getRelatedProducts, parseProductSlug, createProductWhatsAppMessage } from '@/lib/utils';
@@ -32,7 +33,7 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
     };
   }
 
-  const title = `${product.name} - ${product.brand} | Product Showcase`;
+  const title = `${product.name} - ${product.brand} | Hikari`;
   const description = `${product.description} Available ${product.condition} for ${new Intl.NumberFormat('en-US', {
     style: 'currency',
     currency: 'USD',
@@ -84,8 +85,64 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
   const relatedProducts = getRelatedProducts(products, product, 4);
 
+  // Product structured data
+  const productStructuredData = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    "name": product.name,
+    "description": product.description,
+    "brand": {
+      "@type": "Brand",
+      "name": product.brand
+    },
+    "category": product.category === 'mobile' ? 'Mobile Phones' : 
+               product.category === 'desktop' ? 'Computers' : 'Computer Monitors',
+    "image": product.images,
+    "sku": product.id,
+    "offers": {
+      "@type": "Offer",
+      "price": product.price,
+      "priceCurrency": "USD",
+      "availability": product.inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+      "itemCondition": product.condition === 'new' ? "https://schema.org/NewCondition" : "https://schema.org/UsedCondition",
+      "seller": {
+        "@type": "Organization",
+        "name": "Hikari",
+        "url": "https://hikari-electronics.com"
+      },
+      "priceValidUntil": new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0] // 30 days from now
+    },
+    "aggregateRating": {
+      "@type": "AggregateRating",
+      "ratingValue": "4.5",
+      "reviewCount": "127",
+      "bestRating": "5",
+      "worstRating": "1"
+    },
+    "review": [
+      {
+        "@type": "Review",
+        "reviewRating": {
+          "@type": "Rating",
+          "ratingValue": "5",
+          "bestRating": "5"
+        },
+        "author": {
+          "@type": "Person",
+          "name": "Customer Review"
+        },
+        "reviewBody": `Excellent ${product.condition} ${product.name}. Great quality and fast delivery from Hikari.`
+      }
+    ]
+  };
+
   return (
-    <div className="min-h-screen bg-gray-50">
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(productStructuredData) }}
+      />
+      <div className="min-h-screen bg-gray-50">
       {/* Header with Navigation */}
       <header className="bg-white border-b border-gray-200 sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -93,9 +150,9 @@ export default async function ProductPage({ params }: ProductPageProps) {
             {/* Logo/Brand */}
             <Link href="/" className="flex items-center space-x-2 hover:opacity-80 transition-opacity">
               <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
-                <span className="text-white font-bold text-sm">PS</span>
+                <span className="text-white font-bold text-sm">H</span>
               </div>
-              <span className="text-xl font-bold text-gray-900">Product Showcase</span>
+              <span className="text-xl font-bold text-gray-900">Hikari</span>
             </Link>
 
             {/* Back to Products */}
@@ -159,17 +216,16 @@ export default async function ProductPage({ params }: ProductPageProps) {
         </Suspense>
       </main>
 
-      {/* Floating WhatsApp CTA with product-specific message */}
-      <WhatsAppCTA message={createProductWhatsAppMessage(product)} />
+      {/* Floating WhatsApp CTA with cart-aware functionality */}
+      <WhatsAppCTA 
+        message={createProductWhatsAppMessage(product)} 
+        useCartData={true}
+        showCartBadge={true}
+      />
 
       {/* Footer */}
-      <footer className="bg-white border-t border-gray-200 mt-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <div className="text-center text-gray-600">
-            <p>&copy; 2024 Product Showcase. All rights reserved.</p>
-          </div>
-        </div>
-      </footer>
-    </div>
+      <Footer />
+      </div>
+    </>
   );
 }

@@ -12,6 +12,7 @@ import {
   generateProductSlug
 } from '@/lib/utils';
 import { useWhatsApp } from '@/hooks/useWhatsApp';
+import AddToCartButton from '@/components/AddToCartButton';
 
 interface ProductDetailProps {
   product: Product;
@@ -299,8 +300,20 @@ export default function ProductDetail({ product, relatedProducts = [] }: Product
             </div>
           </div>
 
-          {/* WhatsApp CTA */}
-          <div className="pt-6 border-t border-gray-200">
+          {/* Action Buttons */}
+          <div className="pt-6 border-t border-gray-200 space-y-4">
+            {/* Add to Cart Button */}
+            <div className="w-full">
+              <AddToCartButton 
+                product={product} 
+                size="lg" 
+                variant="primary"
+                className="w-full"
+                showIcon={true}
+              />
+            </div>
+            
+            {/* WhatsApp CTA */}
             <button
               onClick={handleWhatsAppClick}
               disabled={!product.inStock}
@@ -320,8 +333,8 @@ export default function ProductDetail({ product, relatedProducts = [] }: Product
             </button>
             
             {product.inStock && (
-              <p className="text-xs sm:text-sm text-gray-600 text-center mt-2">
-                Get instant response about this product
+              <p className="text-xs sm:text-sm text-gray-600 text-center">
+                Add to cart or get instant response via WhatsApp
               </p>
             )}
           </div>

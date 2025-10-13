@@ -7,16 +7,20 @@ import SearchBar from '@/components/SearchBar';
 import SortDropdown from '@/components/SortDropdown';
 import ProductGrid from '@/components/ProductGrid';
 import WhatsAppCTA from '@/components/WhatsAppCTA';
+import Footer from '@/components/Footer';
 import ErrorBoundary, { NetworkError } from '@/components/ui/ErrorBoundary';
 import { ProductGridSkeleton, FilterSkeleton } from '@/components/ui/Skeleton';
-import { Product } from '@/lib/types';
+import { Product, FilterOptions } from '@/lib/types';
 import { products } from '@/lib/data/products';
 import { useProductFilters } from '@/hooks/useProductFilters';
+import { useGlobalState } from '@/lib/store';
 
 function ProductShowcase() {
   const [isLoading, setIsLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
   const [retryCount, setRetryCount] = useState(0);
+  
+  const { state } = useGlobalState();
 
   const {
     query,
@@ -30,7 +34,10 @@ function ProductShowcase() {
     setSortBy,
     clearFilters,
     clearAll
-  } = useProductFilters({ products, enableUrlState: true });
+  } = useProductFilters({ 
+    products, 
+    enableUrlState: true
+  });
 
   // Only show loading state on initial app load, not on navigation
   useEffect(() => {
@@ -70,7 +77,10 @@ function ProductShowcase() {
   if (hasError) {
     return (
       <div className="min-h-screen bg-gray-50">
-        <Header />
+        <Header 
+          currentFilters={filters}
+          onFiltersChange={setFilters}
+        />
         <NetworkError onRetry={handleRetry} />
       </div>
     );
@@ -79,7 +89,10 @@ function ProductShowcase() {
   return (
     <ErrorBoundary>
       <div className="min-h-screen bg-gray-50 animate-fade-in">
-        <Header />
+        <Header 
+          currentFilters={filters}
+          onFiltersChange={setFilters}
+        />
         
         <main>
           {/* Search and Controls Bar */}
@@ -143,8 +156,11 @@ function ProductShowcase() {
           />
         </main>
 
-        {/* Floating WhatsApp CTA */}
-        {!isLoading && <WhatsAppCTA />}
+        {/* Floating WhatsApp CTA with cart awareness */}
+        {!isLoading && <WhatsAppCTA useCartData={true} showCartBadge={true} />}
+        
+        {/* Footer */}
+        <Footer />
       </div>
     </ErrorBoundary>
   );

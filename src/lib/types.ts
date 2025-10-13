@@ -31,7 +31,13 @@ export interface WhatsAppMessage {
   productName?: string;
   price?: number;
   condition?: string;
-  messageType: 'general' | 'product-specific';
+  messageType: 'general' | 'product-specific' | 'cart';
+  cartItems?: Array<{
+    product: Product;
+    quantity: number;
+  }>;
+  totalPrice?: number;
+  totalItems?: number;
 }
 
 export interface ProductCardProps {

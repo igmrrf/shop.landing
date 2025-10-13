@@ -5,7 +5,8 @@ import { Product, WhatsAppMessage } from '@/lib/types';
 import { 
   openWhatsApp, 
   createProductWhatsAppMessage, 
-  createGeneralWhatsAppMessage 
+  createGeneralWhatsAppMessage,
+  createCartWhatsAppMessage 
 } from '@/lib/utils';
 import { WHATSAPP_CONFIG } from '@/lib/constants';
 
@@ -29,6 +30,14 @@ export function useWhatsApp({
     openWhatsApp(phoneNumber, message, onFallback);
   }, [phoneNumber, onFallback]);
 
+  const contactWithCart = useCallback((cartItems: Array<{
+    product: Product;
+    quantity: number;
+  }>, totalPrice: number, totalItems: number) => {
+    const message = createCartWhatsAppMessage(cartItems, totalPrice, totalItems);
+    openWhatsApp(phoneNumber, message, onFallback);
+  }, [phoneNumber, onFallback]);
+
   const contactWithCustomMessage = useCallback((message: WhatsAppMessage) => {
     openWhatsApp(phoneNumber, message, onFallback);
   }, [phoneNumber, onFallback]);
@@ -36,6 +45,7 @@ export function useWhatsApp({
   return {
     contactForProduct,
     contactGeneral,
+    contactWithCart,
     contactWithCustomMessage,
     phoneNumber
   };

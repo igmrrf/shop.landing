@@ -144,6 +144,15 @@ body {
   }
 }
 
+@keyframes progress-bar {
+  from {
+    width: 100%;
+  }
+  to {
+    width: 0%;
+  }
+}
+
 .animate-fade-in {
   animation: fade-in 0.6s ease-out;
 }
@@ -188,6 +197,10 @@ body {
 
 .animate-error-shake {
   animation: error-shake 0.5s ease-in-out;
+}
+
+.animate-progress-bar {
+  animation: progress-bar linear;
 }
 
 /* Loading states */
@@ -320,6 +333,26 @@ body {
 .slider-thumb::-moz-range-track {
   background: #e5e7eb;
   border-radius: 4px;
+}
+
+/* Dual range slider styles */
+.dual-range-slider {
+  user-select: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+}
+
+.dual-range-slider .slider-handle {
+  transition: all 0.2s ease;
+}
+
+.dual-range-slider .slider-handle:hover {
+  transform: translate(-50%, -50%) scale(1.1);
+}
+
+.dual-range-slider .slider-handle:active {
+  transform: translate(-50%, -50%) scale(1.2);
 }
 
 /* Mobile-specific optimizations */

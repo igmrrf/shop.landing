@@ -9,6 +9,13 @@ export function cn(...classes: (string | undefined | null | false)[]): string {
 }
 
 /**
+ * Generate a unique ID for notifications and other entities
+ */
+export function generateId(): string {
+  return Math.random().toString(36).substring(2) + Date.now().toString(36);
+}
+
+/**
  * Format price with currency symbol
  */
 export function formatPrice(price: number): string {
@@ -22,7 +29,9 @@ export function formatPrice(price: number): string {
  * Generate WhatsApp message templates for different contexts
  */
 export function generateWhatsAppMessage(message: WhatsAppMessage): string {
-  if (message.messageType === 'product-specific' && message.productName) {
+  if (message.messageType === 'cart' && message.cartItems && message.cartItems.length > 0) {
+    return generateCartWhatsAppMessage(message.cartItems, message.totalPrice || 0);
+  } else if (message.messageType === 'product-specific' && message.productName) {
     let messageText = `Hi! I'm interested in the ${message.productName}`;
     
     if (message.condition) {
@@ -84,6 +93,21 @@ export function createProductWhatsAppMessage(product: Product): WhatsAppMessage 
 export function createGeneralWhatsAppMessage(): WhatsAppMessage {
   return {
     messageType: 'general'
+  };
+}
+
+/**
+ * Create WhatsApp message for cart inquiry
+ */
+export function createCartWhatsAppMessage(cartItems: Array<{
+  product: Product;
+  quantity: number;
+}>, totalPrice: number, totalItems: number): WhatsAppMessage {
+  return {
+    messageType: 'cart',
+    cartItems,
+    totalPrice,
+    totalItems
   };
 }
 
@@ -390,4 +414,166 @@ export function getRelatedProducts(
       return 0;
     })
     .slice(0, count);
+}
+
+/**
+ * Cart validation and utility functions
+ */
+
+/**
+ * Validate if a product can be added to cart
+ */
+export function validateCartItem(product: Product, quantity: number = 1): {
+  isValid: boolean;
+  error?: string;
+} {
+  // Check if product exists
+  if (!product || !product.id) {
+    return { isValid: false, error: 'Product not found' };
+  }
+
+  // Check if product is in stock
+  if (!product.inStock) {
+    return { isValid: false, error: 'Product is out of stock' };
+  }
+
+  // Validate quantity
+  if (quantity <= 0) {
+    return { isValid: false, error: 'Quantity must be greater than 0' };
+  }
+
+  if (quantity > 10) {
+    return { isValid: false, error: 'Maximum quantity per item is 10' };
+  }
+
+  // Check if quantity is a whole number
+  if (!Number.isInteger(quantity)) {
+    return { isValid: false, error: 'Quantity must be a whole number' };
+  }
+
+  return { isValid: true };
+}
+
+/**
+ * Check product availability for cart items
+ */
+export function checkProductAvailability(product: Product): {
+  isAvailable: boolean;
+  message?: string;
+} {
+  if (!product.inStock) {
+    return {
+      isAvailable: false,
+      message: 'This product is no longer in stock'
+    };
+  }
+
+  return { isAvailable: true };
+}
+
+/**
+ * Validate cart total and limits
+ */
+export function validateCartLimits(totalItems: number, totalPrice: number): {
+  isValid: boolean;
+  warnings: string[];
+} {
+  const warnings: string[] = [];
+
+  // Check maximum items limit
+  if (totalItems > 50) {
+    warnings.push('Cart has reached maximum item limit (50 items)');
+  }
+
+  // Check maximum cart value (optional business rule)
+  if (totalPrice > 100000) {
+    warnings.push('Cart value exceeds maximum limit. Please contact us for bulk orders.');
+  }
+
+  return {
+    isValid: warnings.length === 0,
+    warnings
+  };
+}
+
+/**
+ * Calculate cart item subtotal
+ */
+export function calculateCartItemSubtotal(price: number, quantity: number): number {
+  return price * quantity;
+}
+
+/**
+ * Format cart summary for display
+ */
+export function formatCartSummary(totalItems: number, totalPrice: number): string {
+  const itemText = totalItems === 1 ? 'item' : 'items';
+  return `${totalItems} ${itemText} • ${formatPrice(totalPrice)}`;
+}
+
+/**
+ * Generate cart message for WhatsApp
+ */
+export function generateCartWhatsAppMessage(cartItems: Array<{
+  product: Product;
+  quantity: number;
+}>, totalPrice: number): string {
+  if (cartItems.length === 0) {
+    return 'Hi! I\'d like to know more about your products. Can you help me?';
+  }
+
+  let message = 'Hi! I\'m interested in purchasing the following items from Hikari:\n\n';
+  message += '📱 *ORDER DETAILS*\n';
+  message += '━━━━━━━━━━━━━━━━━━━━\n\n';
+  
+  cartItems.forEach((item, index) => {
+    const subtotal = calculateCartItemSubtotal(item.product.price, item.quantity);
+    message += `${index + 1}. *${item.product.name}*\n`;
+    message += `   • Brand: ${item.product.brand}\n`;
+    message += `   • Condition: ${item.product.condition.charAt(0).toUpperCase() + item.product.condition.slice(1)}\n`;
+    message += `   • Quantity: ${item.quantity}x\n`;
+    message += `   • Unit Price: ${formatPrice(item.product.price)}\n`;
+    message += `   • Subtotal: ${formatPrice(subtotal)}\n\n`;
+  });
+
+  message += '━━━━━━━━━━━━━━━━━━━━\n';
+  message += `💰 *TOTAL AMOUNT: ${formatPrice(totalPrice)}*\n\n`;
+  message += '❓ Are these items still available?\n';
+  message += '📦 What are the delivery options?\n';
+  message += '💳 What payment methods do you accept?\n\n';
+  message += 'Looking forward to your response!';
+
+  return message;
+}
+
+/**
+ * Check if cart has any out-of-stock items
+ */
+export function hasOutOfStockItems(cartItems: Array<{ product: Product }>): boolean {
+  return cartItems.some(item => !item.product.inStock);
+}
+
+/**
+ * Get out-of-stock items from cart
+ */
+export function getOutOfStockItems(cartItems: Array<{ product: Product }>): Array<{ product: Product }> {
+  return cartItems.filter(item => !item.product.inStock);
+}
+
+/**
+ * Calculate cart statistics
+ */
+export function calculateCartStatistics(cartItems: Array<{ product: Product; quantity: number }>) {
+  const totalItems = cartItems.reduce((sum, item) => sum + item.quantity, 0);
+  const totalPrice = cartItems.reduce((sum, item) => sum + (item.product.price * item.quantity), 0);
+  const uniqueProducts = cartItems.length;
+  const averageItemPrice = totalItems > 0 ? totalPrice / totalItems : 0;
+
+  return {
+    totalItems,
+    totalPrice,
+    uniqueProducts,
+    averageItemPrice,
+    isEmpty: cartItems.length === 0
+  };
 }
