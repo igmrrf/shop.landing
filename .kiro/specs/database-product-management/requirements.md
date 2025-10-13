@@ -64,6 +64,30 @@ This feature will implement a PostgreSQL database to store product information a
 
 ### Requirement 6
 
+**User Story:** As an administrator, I want to upload and manage product images using UploadThing, so that products have visual representations in the showcase.
+
+#### Acceptance Criteria
+
+1. WHEN an admin uploads a product image THEN the system SHALL use UploadThing to store the image and return a URL
+2. WHEN a product image is uploaded THEN UploadThing SHALL validate the file type and size
+3. WHEN an admin updates a product THEN the system SHALL allow changing the product image through UploadThing
+4. WHEN a product image is displayed THEN the system SHALL use the UploadThing URL
+5. IF no image is provided THEN the system SHALL use a default placeholder image
+6. WHEN UploadThing integration is configured THEN the system SHALL handle authentication and file upload endpoints
+
+### Requirement 7
+
+**User Story:** As a developer, I want to migrate existing demo data to the database, so that the application has initial product data to work with.
+
+#### Acceptance Criteria
+
+1. WHEN the database is first set up THEN the system SHALL migrate all current demo product data to the database
+2. WHEN migration runs THEN the system SHALL preserve all existing product properties including images, prices, and specifications
+3. WHEN migration completes THEN the system SHALL switch from using mock data to database queries
+4. IF migration fails THEN the system SHALL provide clear error messages and rollback capabilities
+
+### Requirement 8
+
 **User Story:** As a system administrator, I want proper error handling for database operations, so that the application remains stable and provides meaningful feedback.
 
 #### Acceptance Criteria
