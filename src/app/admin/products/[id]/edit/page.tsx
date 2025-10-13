@@ -7,7 +7,7 @@ import { useProduct, useProducts } from '@/hooks/useProducts';
 import { useGlobalState } from '@/lib/store/context';
 import Dropdown from '@/components/ui/Dropdown';
 import ImageUpload from '@/components/ui/ImageUpload';
-import { clearBrowserCache } from '@/lib/cache';
+import { clearBrowserCache, invalidateServerCache } from '@/lib/cache';
 
 interface ProductEditPageProps {
   params: Promise<{
@@ -332,6 +332,17 @@ export default function ProductEditPage({ params }: ProductEditPageProps) {
         message: `${formData.name} has been updated successfully!`,
         duration: 4000,
       });
+      
+      // Clear browser cache and invalidate server cache to ensure fresh data
+      await Promise.all([
+        clearBrowserCache(),
+        invalidateServerCache([
+          '/',
+          `/product/${resolvedParams.id}`,
+          '/api/products',
+          `/api/products/${resolvedParams.id}`,
+        ])
+      ]);
       
       // Refresh the product data
       if (result.product) {

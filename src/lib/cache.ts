@@ -65,3 +65,27 @@ export function forceReload(): void {
     window.location.reload();
   }
 }
+
+/**
+ * Invalidate server-side cache via API
+ */
+export async function invalidateServerCache(paths?: string[], tags?: string[]): Promise<void> {
+  try {
+    const response = await fetch('/api/cache/invalidate', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...getCacheBustingHeaders(),
+      },
+      body: JSON.stringify({ paths, tags }),
+    });
+
+    if (!response.ok) {
+      throw new Error(`Failed to invalidate cache: ${response.statusText}`);
+    }
+
+    console.log('Server cache invalidated successfully');
+  } catch (error) {
+    console.warn('Failed to invalidate server cache:', error);
+  }
+}
