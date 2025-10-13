@@ -1,4 +1,4 @@
-import { Product, FilterOptions } from '@/lib/types';
+import { Product, FilterOptions, CheckoutState, Address, Order } from '@/lib/types';
 
 // Cart-related types
 export interface CartItem {
@@ -55,6 +55,7 @@ export interface GlobalState {
   cart: CartState;
   userPreferences: UserPreferencesState;
   ui: UIState;
+  checkout: CheckoutState;
 }
 
 // Action types for state management
@@ -84,6 +85,19 @@ export type GlobalStateAction =
   | { type: 'SET_LOADING'; payload: { isLoading: boolean } }
   | { type: 'SET_CART_LOADING'; payload: { isLoading: boolean } }
   | { type: 'SET_CART_OPERATION'; payload: { productId: string; operation: 'adding' | 'removing' | 'updating' | null } }
+  
+  // Checkout actions
+  | { type: 'SET_CHECKOUT_STEP'; payload: { step: CheckoutState['step'] } }
+  | { type: 'SET_SHIPPING_ADDRESS'; payload: { address: Address } }
+  | { type: 'SET_BILLING_ADDRESS'; payload: { address: Address } }
+  | { type: 'SET_USE_SAME_ADDRESS'; payload: { useSameAddress: boolean } }
+  | { type: 'SET_PAYMENT_METHOD'; payload: { method: CheckoutState['paymentMethod'] } }
+  | { type: 'SET_PAYMENT_REFERENCE'; payload: { reference: string } }
+  | { type: 'SET_ORDER'; payload: { order: Order } }
+  | { type: 'SET_CHECKOUT_PROCESSING'; payload: { isProcessing: boolean } }
+  | { type: 'SET_CHECKOUT_ERROR'; payload: { field: keyof CheckoutState['errors']; error: string | undefined } }
+  | { type: 'CLEAR_CHECKOUT_ERRORS' }
+  | { type: 'RESET_CHECKOUT' }
   
   // State hydration
   | { type: 'HYDRATE_STATE'; payload: { state: Partial<GlobalState> } }
@@ -119,4 +133,17 @@ export interface GlobalStateContextType {
   updateViewMode: (viewMode: ViewMode) => void;
   addToRecentlyViewed: (productId: string) => void;
   updateFavoriteCategories: (categories: string[]) => void;
+  
+  // Checkout actions
+  setCheckoutStep: (step: CheckoutState['step']) => void;
+  setShippingAddress: (address: Address) => void;
+  setBillingAddress: (address: Address) => void;
+  setUseSameAddress: (useSameAddress: boolean) => void;
+  setPaymentMethod: (method: CheckoutState['paymentMethod']) => void;
+  setPaymentReference: (reference: string) => void;
+  setOrder: (order: Order) => void;
+  setCheckoutProcessing: (isProcessing: boolean) => void;
+  setCheckoutError: (field: keyof CheckoutState['errors'], error: string | undefined) => void;
+  clearCheckoutErrors: () => void;
+  resetCheckout: () => void;
 }

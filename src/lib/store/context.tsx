@@ -3,7 +3,7 @@
 import React, { createContext, useContext, useReducer, useCallback, useEffect, useState } from 'react';
 import { GlobalState, GlobalStateAction, GlobalStateContextType, SortOption, ViewMode, Notification } from './types';
 import { globalStateReducer, getInitialState } from './reducers';
-import { Product, FilterOptions } from '@/lib/types';
+import { Product, FilterOptions, Address, Order, CheckoutState } from '@/lib/types';
 import { usePersistState, useHydrateState } from '@/lib/storage';
 
 // Create the context
@@ -287,6 +287,51 @@ export const GlobalStateProvider: React.FC<GlobalStateProviderProps> = ({
     dispatch({ type: 'UPDATE_FAVORITE_CATEGORIES', payload: { categories } });
   }, []);
 
+  // Checkout action creators
+  const setCheckoutStep = useCallback((step: CheckoutState['step']) => {
+    dispatch({ type: 'SET_CHECKOUT_STEP', payload: { step } });
+  }, []);
+
+  const setShippingAddress = useCallback((address: Address) => {
+    dispatch({ type: 'SET_SHIPPING_ADDRESS', payload: { address } });
+  }, []);
+
+  const setBillingAddress = useCallback((address: Address) => {
+    dispatch({ type: 'SET_BILLING_ADDRESS', payload: { address } });
+  }, []);
+
+  const setUseSameAddress = useCallback((useSameAddress: boolean) => {
+    dispatch({ type: 'SET_USE_SAME_ADDRESS', payload: { useSameAddress } });
+  }, []);
+
+  const setPaymentMethod = useCallback((method: CheckoutState['paymentMethod']) => {
+    dispatch({ type: 'SET_PAYMENT_METHOD', payload: { method } });
+  }, []);
+
+  const setPaymentReference = useCallback((reference: string) => {
+    dispatch({ type: 'SET_PAYMENT_REFERENCE', payload: { reference } });
+  }, []);
+
+  const setOrder = useCallback((order: Order) => {
+    dispatch({ type: 'SET_ORDER', payload: { order } });
+  }, []);
+
+  const setCheckoutProcessing = useCallback((isProcessing: boolean) => {
+    dispatch({ type: 'SET_CHECKOUT_PROCESSING', payload: { isProcessing } });
+  }, []);
+
+  const setCheckoutError = useCallback((field: keyof CheckoutState['errors'], error: string | undefined) => {
+    dispatch({ type: 'SET_CHECKOUT_ERROR', payload: { field, error } });
+  }, []);
+
+  const clearCheckoutErrors = useCallback(() => {
+    dispatch({ type: 'CLEAR_CHECKOUT_ERRORS' });
+  }, []);
+
+  const resetCheckout = useCallback(() => {
+    dispatch({ type: 'RESET_CHECKOUT' });
+  }, []);
+
   // Auto-cleanup notifications
   useEffect(() => {
     const activeNotifications = state.ui.notifications.filter(n => {
@@ -337,6 +382,19 @@ export const GlobalStateProvider: React.FC<GlobalStateProviderProps> = ({
     updateViewMode,
     addToRecentlyViewed,
     updateFavoriteCategories,
+    
+    // Checkout actions
+    setCheckoutStep,
+    setShippingAddress,
+    setBillingAddress,
+    setUseSameAddress,
+    setPaymentMethod,
+    setPaymentReference,
+    setOrder,
+    setCheckoutProcessing,
+    setCheckoutError,
+    clearCheckoutErrors,
+    resetCheckout,
   };
 
   // Show loading state while hydrating from storage

@@ -206,7 +206,7 @@ export default function CartSidebar({ isOpen, onClose }: CartSidebarProps) {
               Shopping Cart
             </h2>
             {cart.totalItems > 0 && (
-              <span className="bg-blue-100 text-blue-800 text-xs font-medium px-2 py-1 rounded-full">
+              <span className="bg-primary-accent text-primary text-xs font-medium px-2 py-1 rounded-full">
                 {cart.totalItems}
               </span>
             )}
@@ -287,13 +287,34 @@ export default function CartSidebar({ isOpen, onClose }: CartSidebarProps) {
                     </div>
                   )}
 
+                  {/* Checkout Button */}
+                  <button
+                    onClick={() => {
+                      // Check if all items are in stock
+                      const hasOutOfStockItems = cart.items.some(item => !item.product.inStock);
+                      if (hasOutOfStockItems) {
+                        return; // Button will be disabled
+                      }
+                      
+                      // Navigate to checkout
+                      window.location.href = '/checkout';
+                    }}
+                    disabled={cart.items.some(item => !item.product.inStock)}
+                    className="w-full bg-primary text-white py-3 px-4 rounded-lg font-medium hover:bg-primary-dark focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                  >
+                    Proceed to Checkout
+                  </button>
+
                   {/* WhatsApp Contact Button */}
                   <div className="w-full">
                     <CartWhatsAppCTA variant="inline" />
                   </div>
 
                   <p className="text-xs text-gray-500 text-center leading-relaxed">
-                    Send your cart details to inquire about availability and pricing
+                    {cart.items.some(item => !item.product.inStock) 
+                      ? 'Remove out-of-stock items to proceed with checkout, or contact us via WhatsApp'
+                      : 'Proceed to secure checkout or contact us via WhatsApp for assistance'
+                    }
                   </p>
                 </div>
               </div>

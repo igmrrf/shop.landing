@@ -1,4 +1,5 @@
 import { GlobalState, GlobalStateAction, CartItem, Notification } from './types';
+import { CheckoutState } from '@/lib/types';
 import { generateId, validateCartItem, checkProductAvailability, validateCartLimits } from '@/lib/utils';
 
 // Helper function to calculate cart totals
@@ -307,6 +308,94 @@ export const uiReducer = (state: GlobalState['ui'], action: GlobalStateAction): 
   }
 };
 
+// Checkout reducer
+export const checkoutReducer = (state: GlobalState['checkout'], action: GlobalStateAction): GlobalState['checkout'] => {
+  switch (action.type) {
+    case 'SET_CHECKOUT_STEP':
+      return {
+        ...state,
+        step: action.payload.step,
+      };
+    
+    case 'SET_SHIPPING_ADDRESS':
+      return {
+        ...state,
+        shippingAddress: action.payload.address,
+      };
+    
+    case 'SET_BILLING_ADDRESS':
+      return {
+        ...state,
+        billingAddress: action.payload.address,
+      };
+    
+    case 'SET_USE_SAME_ADDRESS':
+      return {
+        ...state,
+        useSameAddress: action.payload.useSameAddress,
+        billingAddress: action.payload.useSameAddress ? state.shippingAddress : state.billingAddress,
+      };
+    
+    case 'SET_PAYMENT_METHOD':
+      return {
+        ...state,
+        paymentMethod: action.payload.method,
+      };
+    
+    case 'SET_PAYMENT_REFERENCE':
+      return {
+        ...state,
+        paymentReference: action.payload.reference,
+      };
+    
+    case 'SET_ORDER':
+      return {
+        ...state,
+        order: action.payload.order,
+      };
+    
+    case 'SET_CHECKOUT_PROCESSING':
+      return {
+        ...state,
+        isProcessing: action.payload.isProcessing,
+      };
+    
+    case 'SET_CHECKOUT_ERROR':
+      return {
+        ...state,
+        errors: {
+          ...state.errors,
+          [action.payload.field]: action.payload.error,
+        },
+      };
+    
+    case 'CLEAR_CHECKOUT_ERRORS':
+      return {
+        ...state,
+        errors: {},
+      };
+    
+    case 'RESET_CHECKOUT':
+      return getInitialCheckoutState();
+    
+    default:
+      return state;
+  }
+};
+
+// Initial checkout state factory
+export const getInitialCheckoutState = (): CheckoutState => ({
+  step: 'shipping',
+  shippingAddress: null,
+  billingAddress: null,
+  useSameAddress: true,
+  paymentMethod: null,
+  paymentReference: null,
+  order: null,
+  isProcessing: false,
+  errors: {},
+});
+
 // Main global state reducer
 export const globalStateReducer = (state: GlobalState, action: GlobalStateAction): GlobalState => {
   switch (action.type) {
@@ -324,6 +413,7 @@ export const globalStateReducer = (state: GlobalState, action: GlobalStateAction
         cart: cartReducer(state.cart, action),
         userPreferences: userPreferencesReducer(state.userPreferences, action),
         ui: uiReducer(state.ui, action),
+        checkout: checkoutReducer(state.checkout, action),
       };
   }
 };
@@ -358,4 +448,5 @@ export const getInitialState = (): GlobalState => ({
     cartLoading: false,
     cartOperations: {},
   },
+  checkout: getInitialCheckoutState(),
 });

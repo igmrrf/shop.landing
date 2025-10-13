@@ -1,3 +1,4 @@
+// WARNING: remove - This hook is not used anywhere in the codebase
 import { useCallback, useEffect } from 'react';
 import { FilterOptions } from '@/lib/types';
 import { useGlobalState } from '@/lib/store';

@@ -32,7 +32,7 @@ export default function CartIcon({
       onClick={handleClick}
       className={cn(
         'relative p-2 text-gray-700 hover:text-gray-900 transition-colors',
-        'focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 rounded-lg',
+        'focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-lg',
         className
       )}
       aria-label={`Shopping cart with ${cart.totalItems} items`}
@@ -102,7 +102,7 @@ export function CartIconCompact({
       onClick={handleClick}
       className={cn(
         'relative p-1.5 text-gray-700 hover:text-gray-900 transition-colors',
-        'focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-1 rounded-md',
+        'focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-1 rounded-md',
         'min-h-[44px] min-w-[44px] flex items-center justify-center', // Touch-friendly size
         className
       )}
@@ -170,7 +170,7 @@ export function CartIconWithLabel({
       onClick={handleClick}
       className={cn(
         'relative flex items-center space-x-2 p-2 text-gray-700 hover:text-gray-900 transition-colors',
-        'focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 rounded-lg',
+        'focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-lg',
         className
       )}
       aria-label={`${label} with ${cart.totalItems} items`}

@@ -1,3 +1,4 @@
+// WARNING: remove - This hook is not used anywhere in the codebase
 import { useState, useEffect } from 'react';
 
 /**

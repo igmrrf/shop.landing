@@ -1,3 +1,4 @@
+// WARNING: remove - This index file is not used anywhere, hooks are imported directly
 export { useDebounce } from './useDebounce';
 export { useLocalStorage } from './useLocalStorage';
 export { useProductFilters } from './useProductFilters';

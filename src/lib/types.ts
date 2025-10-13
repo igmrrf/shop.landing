@@ -42,6 +42,68 @@ export interface WhatsAppMessage {
   totalItems?: number;
 }
 
+// Checkout and Order interfaces
+export interface Address {
+  id?: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  street: string;
+  city: string;
+  state: string;
+  postalCode: string;
+  country: string;
+  isDefault?: boolean;
+}
+
+export interface OrderItem {
+  id?: string;
+  productId: string;
+  product: Product;
+  quantity: number;
+  unitPrice: number;
+  totalPrice: number;
+}
+
+export interface Order {
+  id?: string;
+  orderNumber: string;
+  customerId?: string;
+  customerEmail: string;
+  items: OrderItem[];
+  subtotal: number;
+  tax: number;
+  shipping: number;
+  total: number;
+  currency: string;
+  status: 'pending' | 'processing' | 'shipped' | 'delivered' | 'cancelled';
+  paymentStatus: 'pending' | 'paid' | 'failed' | 'refunded';
+  paymentReference?: string;
+  shippingAddress: Address;
+  billingAddress?: Address;
+  notes?: string;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface CheckoutState {
+  step: 'shipping' | 'payment' | 'confirmation';
+  shippingAddress: Address | null;
+  billingAddress: Address | null;
+  useSameAddress: boolean;
+  paymentMethod: 'paystack' | null;
+  paymentReference: string | null;
+  order: Order | null;
+  isProcessing: boolean;
+  errors: {
+    shipping?: string;
+    billing?: string;
+    payment?: string;
+    general?: string;
+  };
+}
+
 export interface ProductCardProps {
   product: Product;
   onProductClick?: (product: Product) => void;
