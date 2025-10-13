@@ -99,7 +99,7 @@ export default function FilterBar({ filters, onFiltersChange, onClearFilters, me
 
   return (
     <React.Fragment>
-      <div className={`bg-white border-b border-gray-200 sticky top-16 z-30 ${isMobile && isFilterPanelOpen ? 'fixed inset-x-0 top-16 bottom-0 overflow-y-auto z-[48] bg-white' : ''}`}>
+      <div className={`bg-white border-b border-gray-200 ${isMobile && isFilterPanelOpen ? 'fixed inset-x-0 top-16 bottom-0 overflow-y-auto z-[48]' : 'sticky top-16 z-30'}`}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Mobile toggle button */}
           <div className="flex items-center justify-between py-4 lg:hidden">

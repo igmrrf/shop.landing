@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Product } from '@/lib/types';
+import { fetchWithCacheBusting } from '@/lib/cache';
 
 interface ProductsResponse {
   products: Product[];
@@ -40,7 +41,7 @@ export function useProducts(options: UseProductsOptions = {}): UseProductsReturn
         url.searchParams.set('metadata', 'true');
       }
 
-      const response = await fetch(url.toString());
+      const response = await fetchWithCacheBusting(url.toString());
       
       if (!response.ok) {
         throw new Error(`Failed to fetch products: ${response.statusText}`);
@@ -99,7 +100,7 @@ export function useProduct({ id }: UseProductOptions): UseProductReturn {
       setLoading(true);
       setError(null);
 
-      const response = await fetch(`/api/products/${encodeURIComponent(id)}`);
+      const response = await fetchWithCacheBusting(`/api/products/${encodeURIComponent(id)}`);
       
       if (!response.ok) {
         if (response.status === 404) {

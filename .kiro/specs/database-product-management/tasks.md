@@ -38,66 +38,66 @@
     - Handle quantity updates and stock status changes
     - _Requirements: 2.2, 2.4, 3.1, 3.2, 3.4_
 
-- [ ] 4. Update admin interface to use database
-  - [ ] 4.1 Enhance product edit form with database integration
+- [x] 4. Update admin interface to use database
+  - [x] 4.1 Enhance product edit form with database integration
     - Update edit page to fetch product data from API instead of mock data
     - Add quantity input field to the form
     - Add stock toggle checkbox functionality
     - Connect form submission to PUT API endpoint
     - _Requirements: 2.1, 2.2, 3.1, 3.2, 5.1, 5.2_
 
-  - [ ] 4.2 Add real-time feedback for admin operations
+  - [x] 4.2 Add real-time feedback for admin operations
     - Display success/error messages after product updates
     - Show loading states during API calls
     - Add form validation feedback
     - _Requirements: 5.2, 8.3_
 
-- [ ] 5. Create admin statistics page
-  - [ ] 5.1 Implement GET /api/admin/stats endpoint
+- [x] 5. Create admin statistics page
+  - [x] 5.1 Implement GET /api/admin/stats endpoint
     - Create API route to calculate product statistics
     - Count total products, products by brand, category, condition
     - Calculate total inventory value and stock status overview
     - _Requirements: 5.1_
 
-  - [ ] 5.2 Create admin statistics dashboard page
+  - [x] 5.2 Create admin statistics dashboard page
     - Create new admin page at /admin/stats
     - Display product counts by brand, category, condition
     - Show total inventory value and stock status
     - Add navigation link from main admin area
     - _Requirements: 5.1, 5.2_
 
-- [ ] 6. Set up UploadThing for image uploads
-  - [ ] 6.1 Configure UploadThing integration
+- [-] 6. Set up UploadThing for image uploads
+  - [x] 6.1 Configure UploadThing integration
     - Install UploadThing dependencies
     - Set up UploadThing configuration and API keys
     - Create UploadThing API route
     - _Requirements: 6.6_
 
-  - [ ] 6.2 Add image upload to product edit form
-    - Replace URL input fields with UploadThing upload components
+  - [x] 6.2 Add image upload to product edit form
+    - Both URL input fields and UploadThing upload components
     - Handle image upload success and error states
     - Update product images array with UploadThing URLs
     - _Requirements: 6.1, 6.2, 6.3, 6.4, 6.5_
 
-- [ ] 7. Update product display components to use database
-  - [ ] 7.1 Update main product showcase to fetch from database
+- [x] 7. Update product display components to use database
+  - [x] 7.1 Update main product showcase to fetch from database
     - Modify home page to call /api/products instead of using mock data
     - Update product filtering to work with database queries
     - Ensure only inStock products are displayed
     - _Requirements: 1.2, 1.4_
 
-  - [ ] 7.2 Update product detail pages to use database
+  - [x] 7.2 Update product detail pages to use database
     - Modify product detail page to fetch from /api/products/[id]
     - Handle product not found cases appropriately
     - _Requirements: 1.2_
 
-- [ ] 8. Add error handling and validation
-  - [ ] 8.1 Implement database connection error handling
+- [x] 8. Add error handling and validation
+  - [x] 8.1 Implement database connection error handling
     - Add try-catch blocks around database operations
     - Display user-friendly error messages for connection failures
     - _Requirements: 8.1, 8.2_
 
-  - [ ] 8.2 Add form validation for admin interface
+  - [x] 8.2 Add form validation for admin interface
     - Validate required fields before submission
     - Display field-level error messages
     - Prevent invalid data from being saved

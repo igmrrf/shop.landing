@@ -6,12 +6,14 @@ interface SkeletonProps {
   className?: string;
   variant?: "default" | "shimmer" | "pulse";
   children?: React.ReactNode;
+  style?: React.CSSProperties;
 }
 
 export function Skeleton({
   className,
   variant = "default",
   children,
+  style,
   ...props
 }: SkeletonProps) {
   const baseClasses = "bg-primary/10 rounded";
@@ -25,6 +27,7 @@ export function Skeleton({
   return (
     <div
       className={cn(baseClasses, variantClasses[variant], className)}
+      style={style}
       {...props}
     >
       {children}
@@ -58,63 +61,108 @@ export function ProductDetailSkeleton() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8 lg:gap-12 xl:gap-16">
         {/* Image Gallery Skeleton */}
         <div className="space-y-4">
-          <Skeleton className="aspect-square rounded-lg" variant="shimmer" />
-          <div className="flex gap-2">
-            {Array.from({ length: 4 }).map((_, index) => (
-              <Skeleton
-                key={index}
-                className="w-16 h-16 sm:w-20 sm:h-20 rounded-lg"
-              />
-            ))}
+          {/* Main Image */}
+          <Skeleton className="aspect-square rounded-xl shadow-lg" variant="shimmer" />
+          
+          {/* Thumbnail Images */}
+          <div className="space-y-3">
+            <Skeleton className="h-4 w-20" /> {/* "X Photos" text */}
+            <div className="flex gap-3 overflow-x-auto pb-3">
+              {Array.from({ length: 4 }).map((_, index) => (
+                <Skeleton
+                  key={index}
+                  className="flex-shrink-0 w-20 h-20 sm:w-24 sm:h-24 lg:w-28 lg:h-28 rounded-xl"
+                  style={{ minWidth: '80px' }}
+                />
+              ))}
+            </div>
+            
+            {/* Mobile dots */}
+            <div className="flex justify-center gap-3 sm:hidden">
+              {Array.from({ length: 4 }).map((_, index) => (
+                <Skeleton key={index} className="w-3 h-3 rounded-full" />
+              ))}
+            </div>
           </div>
         </div>
 
         {/* Product Info Skeleton */}
         <div className="space-y-6 lg:space-y-8">
+          {/* Header */}
           <div>
             <div className="flex items-center gap-3 mb-2">
-              <Skeleton className="h-4 w-16" />
-              <Skeleton className="h-6 w-12 rounded-full" />
-              <Skeleton className="h-4 w-20" />
+              <Skeleton className="h-4 w-16" /> {/* Brand */}
+              <Skeleton className="h-6 w-12 rounded-full" /> {/* Condition badge */}
+              <Skeleton className="h-4 w-20" /> {/* Category */}
             </div>
-            <Skeleton className="h-8 sm:h-10 lg:h-12 w-full mb-4" />
-            <div className="flex items-center gap-3 mb-4">
-              <Skeleton className="h-8 sm:h-10 lg:h-12 w-32" />
-              <Skeleton className="h-6 w-20" />
-              <Skeleton className="h-6 w-16 rounded-full" />
+            <Skeleton className="h-8 sm:h-10 lg:h-12 w-full mb-4 lg:mb-6" /> {/* Product name */}
+            
+            {/* Price */}
+            <div className="flex items-center gap-3 mb-4 lg:mb-6">
+              <Skeleton className="h-8 sm:h-10 lg:h-12 w-32" /> {/* Price */}
+              <Skeleton className="h-6 w-20" /> {/* Original price */}
+              <Skeleton className="h-6 w-16 rounded-full" /> {/* Discount badge */}
             </div>
-            <Skeleton className="h-5 w-20" />
+            
+            {/* Stock status */}
+            <div className="mb-6">
+              <Skeleton className="h-5 w-20" />
+            </div>
           </div>
 
           {/* Description Skeleton */}
           <div>
-            <Skeleton className="h-6 w-32 mb-3" />
+            <Skeleton className="h-6 lg:h-7 w-32 mb-3 lg:mb-4" /> {/* "Description" title */}
             <div className="space-y-2">
-              <Skeleton className="h-4 w-full" />
-              <Skeleton className="h-4 w-full" />
-              <Skeleton className="h-4 w-3/4" />
+              <Skeleton className="h-4 lg:h-5 w-full" />
+              <Skeleton className="h-4 lg:h-5 w-full" />
+              <Skeleton className="h-4 lg:h-5 w-3/4" />
             </div>
           </div>
 
           {/* Specifications Skeleton */}
           <div>
-            <Skeleton className="h-6 w-40 mb-4" />
+            <Skeleton className="h-6 lg:h-7 w-40 mb-4 lg:mb-6" /> {/* "Specifications" title */}
             <div className="bg-gray-50 rounded-lg p-4 lg:p-6">
-              <div className="space-y-3">
+              <div className="space-y-3 lg:space-y-4">
                 {Array.from({ length: 5 }).map((_, index) => (
-                  <div key={index} className="flex justify-between py-2">
-                    <Skeleton className="h-4 w-24" />
-                    <Skeleton className="h-4 w-32" />
+                  <div key={index} className="flex flex-col sm:flex-row sm:justify-between py-2 lg:py-3 border-b border-gray-200 last:border-b-0">
+                    <Skeleton className="h-4 lg:h-5 w-24 mb-1 sm:mb-0" /> {/* Spec key */}
+                    <Skeleton className="h-4 lg:h-5 w-32" /> {/* Spec value */}
                   </div>
                 ))}
               </div>
             </div>
           </div>
 
-          {/* CTA Button Skeleton */}
-          <div className="pt-6 border-t border-gray-200">
+          {/* Action Buttons Skeleton */}
+          <div className="pt-6 border-t border-gray-200 space-y-4">
+            {/* Add to Cart Button */}
             <Skeleton className="h-12 w-full rounded-lg" />
+            
+            {/* WhatsApp Button */}
+            <Skeleton className="h-12 w-full rounded-lg" />
+            
+            {/* Help text */}
+            <Skeleton className="h-3 w-48 mx-auto" />
           </div>
+        </div>
+      </div>
+
+      {/* Related Products Skeleton */}
+      <div className="mt-12 lg:mt-16 xl:mt-20 pt-8 lg:pt-12 border-t border-gray-200">
+        <Skeleton className="h-8 lg:h-9 w-48 mb-6 lg:mb-8" /> {/* "Related Products" title */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-4 sm:gap-6 lg:gap-8">
+          {Array.from({ length: 4 }).map((_, index) => (
+            <div key={index} className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+              <Skeleton className="aspect-square" variant="shimmer" />
+              <div className="p-4 space-y-2">
+                <Skeleton className="h-3 w-16" /> {/* Brand */}
+                <Skeleton className="h-4 w-full" /> {/* Product name */}
+                <Skeleton className="h-5 w-20" /> {/* Price */}
+              </div>
+            </div>
+          ))}
         </div>
       </div>
     </div>

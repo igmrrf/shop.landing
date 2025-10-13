@@ -24,7 +24,7 @@ export async function GET(request: NextRequest) {
         getPriceRange(),
       ]);
 
-      return NextResponse.json({
+      const response = NextResponse.json({
         products,
         metadata: {
           brands,
@@ -36,9 +36,25 @@ export async function GET(request: NextRequest) {
           outOfStockCount: allProducts.filter(p => !p.inStock).length,
         },
       });
+
+      // Set cache control headers to ensure fresh data
+      response.headers.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+      response.headers.set('Pragma', 'no-cache');
+      response.headers.set('Expires', '0');
+      response.headers.set('Surrogate-Control', 'no-store');
+
+      return response;
     }
 
-    return NextResponse.json({ products });
+    const response = NextResponse.json({ products });
+
+    // Set cache control headers to ensure fresh data
+    response.headers.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+    response.headers.set('Pragma', 'no-cache');
+    response.headers.set('Expires', '0');
+    response.headers.set('Surrogate-Control', 'no-store');
+
+    return response;
 
   } catch (error) {
     console.error('Error fetching products:', error);
@@ -52,3 +68,7 @@ export async function GET(request: NextRequest) {
     );
   }
 }
+
+// Force dynamic rendering for this route
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;

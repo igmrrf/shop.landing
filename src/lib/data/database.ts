@@ -12,6 +12,47 @@ export const prisma = globalForPrisma.prisma ?? new PrismaClient();
 if (process.env.NODE_ENV !== 'production') globalForPrisma.prisma = prisma;
 
 /**
+ * Helper function to determine if an error is a database connection error
+ */
+function isDatabaseConnectionError(error: unknown): boolean {
+  if (!(error instanceof Error)) return false;
+  
+  const connectionErrorPatterns = [
+    'connect',
+    'timeout',
+    'ECONNREFUSED',
+    'ENOTFOUND',
+    'ETIMEDOUT',
+    'connection',
+    'network',
+    'unreachable'
+  ];
+  
+  return connectionErrorPatterns.some(pattern => 
+    error.message.toLowerCase().includes(pattern.toLowerCase())
+  );
+}
+
+/**
+ * Helper function to get user-friendly error message
+ */
+function getDatabaseErrorMessage(error: unknown, operation: string): string {
+  if (isDatabaseConnectionError(error)) {
+    return 'Unable to connect to the database. Please check your connection and try again.';
+  }
+  
+  if (error instanceof Error && error.message.includes('Record to update not found')) {
+    return 'The requested item was not found. It may have been deleted by another user.';
+  }
+  
+  if (error instanceof Error && error.message.includes('Unique constraint')) {
+    return 'This item already exists. Please use a different name or identifier.';
+  }
+  
+  return `Failed to ${operation}. Please try again later.`;
+}
+
+/**
  * Get all products from database
  */
 export async function getAllProducts(): Promise<Product[]> {
@@ -26,7 +67,7 @@ export async function getAllProducts(): Promise<Product[]> {
     return products.map(transformDatabaseProduct);
   } catch (error) {
     console.error('Error fetching all products:', error);
-    throw new Error('Failed to fetch products from database');
+    throw new Error(getDatabaseErrorMessage(error, 'fetch products'));
   }
 }
 
@@ -46,7 +87,7 @@ export async function getProductById(id: string): Promise<Product | null> {
     return transformDatabaseProduct(product);
   } catch (error) {
     console.error('Error fetching product by ID:', error);
-    throw new Error('Failed to fetch product from database');
+    throw new Error(getDatabaseErrorMessage(error, 'fetch product'));
   }
 }
 
@@ -66,7 +107,7 @@ export async function getProductBySlug(slug: string): Promise<Product | null> {
     return transformDatabaseProduct(product);
   } catch (error) {
     console.error('Error fetching product by slug:', error);
-    throw new Error('Failed to fetch product from database');
+    throw new Error(getDatabaseErrorMessage(error, 'fetch product'));
   }
 }
 
@@ -338,7 +379,7 @@ export async function updateProduct(id: string, productData: Partial<Omit<Produc
     return transformDatabaseProduct(product);
   } catch (error) {
     console.error('Error updating product:', error);
-    throw new Error('Failed to update product in database');
+    throw new Error(getDatabaseErrorMessage(error, 'update product'));
   }
 }
 
@@ -408,6 +449,6 @@ export async function getDatabaseStats() {
     };
   } catch (error) {
     console.error('Error fetching database stats:', error);
-    throw new Error('Failed to fetch database statistics');
+    throw new Error(getDatabaseErrorMessage(error, 'fetch database statistics'));
   }
 }

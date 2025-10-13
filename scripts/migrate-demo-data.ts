@@ -11,7 +11,7 @@
 
 import { PrismaClient } from '@prisma/client';
 import { products } from '../src/lib/data/products';
-import { generateSlugFromId } from '../src/lib/utils';
+import { generateProductSlug } from '../src/lib/utils';
 
 const prisma = new PrismaClient();
 
@@ -44,7 +44,7 @@ async function main() {
     console.log('🔄 Transforming demo data...');
     const productsToInsert = products.map(product => ({
       // Don't include id - let database generate it
-      slug: generateSlugFromId(product.id), // Use existing ID as slug for migration
+      slug: generateProductSlug(product.name, product.brand, product.specifications), // Generate consistent slug
       name: product.name,
       brand: product.brand,
       category: product.category,

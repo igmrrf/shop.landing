@@ -7,7 +7,7 @@ export async function GET(
   { params }: { params: { id: string } }
 ) {
   try {
-    const { id } = params;
+    const { id } = await params;
 
     // Try to get product by ID first, then by slug
     let product = await getProductById(id);
@@ -24,7 +24,15 @@ export async function GET(
       );
     }
 
-    return NextResponse.json({ product });
+    const response = NextResponse.json({ product });
+
+    // Set cache control headers to ensure fresh data
+    response.headers.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+    response.headers.set('Pragma', 'no-cache');
+    response.headers.set('Expires', '0');
+    response.headers.set('Surrogate-Control', 'no-store');
+
+    return response;
 
   } catch (error) {
     console.error('Error fetching product:', error);
@@ -44,7 +52,7 @@ export async function PUT(
   { params }: { params: { id: string } }
 ) {
   try {
-    const { id } = params;
+    const { id } = await params;
     const body = await request.json();
 
     // Validate required fields
@@ -124,10 +132,18 @@ export async function PUT(
       );
     }
 
-    return NextResponse.json({
+    const response = NextResponse.json({
       product: updatedProduct,
       message: 'Product updated successfully'
     });
+
+    // Set cache control headers to ensure fresh data after update
+    response.headers.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+    response.headers.set('Pragma', 'no-cache');
+    response.headers.set('Expires', '0');
+    response.headers.set('Surrogate-Control', 'no-store');
+
+    return response;
 
   } catch (error) {
     console.error('Error updating product:', error);
@@ -141,3 +157,7 @@ export async function PUT(
     );
   }
 }
+
+// Force dynamic rendering for this route
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;

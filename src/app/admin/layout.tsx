@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import NotificationSystem from "@/components/ui/NotificationSystem";
 
 export const metadata: Metadata = {
   title: "Admin - Hikari Electronics",
@@ -26,6 +27,7 @@ export default function AdminLayout({
       <div className="max-w-7xl mx-auto px-4 py-6">
         {children}
       </div>
+      <NotificationSystem />
     </div>
   );
 }

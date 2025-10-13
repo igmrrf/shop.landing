@@ -52,7 +52,7 @@ async function main() {
     // Show breakdown if products exist
     if (totalProducts > 0) {
       console.log('\n📈 Product Breakdown:');
-      
+
       const brandCounts = await prisma.product.groupBy({
         by: ['brand'],
         _count: { brand: true },
@@ -124,10 +124,10 @@ async function main() {
 
   } catch (error) {
     console.error('\n❌ Migration check failed:', error);
-    
+
     if (error instanceof Error) {
       console.error('Error details:', error.message);
-      
+
       if (error.message.includes('connect')) {
         console.error('\n💡 Troubleshooting tips:');
         console.error('   • Check if your DATABASE_URL environment variable is set correctly');
@@ -135,7 +135,7 @@ async function main() {
         console.error('   • Verify your database credentials');
       }
     }
-    
+
     process.exit(1);
   } finally {
     await prisma.$disconnect();

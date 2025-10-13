@@ -13,18 +13,9 @@ interface ProductPageProps {
   params: Promise<{ id: string }>;
 }
 
-// Generate static params for all products
-export async function generateStaticParams() {
-  try {
-    const products = await getAllProducts();
-    return products.map((product) => ({
-      id: product.slug || product.id, // Use slug if available, fallback to ID
-    }));
-  } catch (error) {
-    console.error('Error generating static params:', error);
-    return []; // Return empty array if database is not available during build
-  }
-}
+// Disable static generation to ensure fresh data
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
 
 // Generate metadata for SEO
 export async function generateMetadata({ params }: ProductPageProps): Promise<Metadata> {
