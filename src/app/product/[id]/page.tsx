@@ -6,7 +6,7 @@ import ProductDetail from '@/components/ProductDetail';
 import WhatsAppCTA from '@/components/WhatsAppCTA';
 import Footer from '@/components/Footer';
 import { ProductDetailSkeleton } from '@/components/ui/Skeleton';
-import { products } from '@/lib/data/products';
+import { getAllProducts, getProductById, getProductBySlug } from '@/lib/data';
 import { getRelatedProducts, parseProductSlug, createProductWhatsAppMessage } from '@/lib/utils';
 
 interface ProductPageProps {
@@ -15,23 +15,34 @@ interface ProductPageProps {
 
 // Generate static params for all products
 export async function generateStaticParams() {
-  return products.map((product) => ({
-    id: product.id,
-  }));
+  try {
+    const products = await getAllProducts();
+    return products.map((product) => ({
+      id: product.slug || product.id, // Use slug if available, fallback to ID
+    }));
+  } catch (error) {
+    console.error('Error generating static params:', error);
+    return []; // Return empty array if database is not available during build
+  }
 }
 
 // Generate metadata for SEO
 export async function generateMetadata({ params }: ProductPageProps): Promise<Metadata> {
-  const { id } = await params;
-  const productId = parseProductSlug(id);
-  const product = products.find(p => p.id === productId);
+  try {
+    const { id } = await params;
+    
+    // Try to get product by slug first, then by ID
+    let product = await getProductBySlug(id);
+    if (!product) {
+      product = await getProductById(id);
+    }
 
-  if (!product) {
-    return {
-      title: 'Product Not Found',
-      description: 'The requested product could not be found.',
-    };
-  }
+    if (!product) {
+      return {
+        title: 'Product Not Found',
+        description: 'The requested product could not be found.',
+      };
+    }
 
   const title = `${product.name} - ${product.brand} | Hikari`;
   const description = `${product.description} Available ${product.condition} for ${new Intl.NumberFormat('en-US', {
@@ -39,51 +50,65 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
     currency: 'USD',
   }).format(product.price)}. ${product.inStock ? 'In stock' : 'Out of stock'}.`;
 
-  return {
-    title,
-    description,
-    keywords: [
-      product.name,
-      product.brand,
-      product.category,
-      product.condition,
-      'electronics',
-      'mobile phones',
-      'computers',
-      'monitors'
-    ].join(', '),
-    openGraph: {
+    return {
       title,
       description,
-      images: [
-        {
-          url: product.images[0] || 'https://picsum.photos/800/800?random=fallback',
-          width: 800,
-          height: 800,
-          alt: product.name,
-        },
-      ],
-      type: 'website',
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title,
-      description,
-      images: [product.images[0] || 'https://picsum.photos/800/800?random=fallback'],
-    },
-  };
+      keywords: [
+        product.name,
+        product.brand,
+        product.category,
+        product.condition,
+        'electronics',
+        'mobile phones',
+        'computers',
+        'monitors'
+      ].join(', '),
+      openGraph: {
+        title,
+        description,
+        images: [
+          {
+            url: product.images[0] || 'https://picsum.photos/800/800?random=fallback',
+            width: 800,
+            height: 800,
+            alt: product.name,
+          },
+        ],
+        type: 'website',
+      },
+      twitter: {
+        card: 'summary_large_image',
+        title,
+        description,
+        images: [product.images[0] || 'https://picsum.photos/800/800?random=fallback'],
+      },
+    };
+  } catch (error) {
+    console.error('Error generating metadata:', error);
+    return {
+      title: 'Product Not Found',
+      description: 'The requested product could not be found.',
+    };
+  }
 }
 
 export default async function ProductPage({ params }: ProductPageProps) {
-  const { id } = await params;
-  const productId = parseProductSlug(id);
-  const product = products.find(p => p.id === productId);
+  try {
+    const { id } = await params;
+    
+    // Try to get product by slug first, then by ID
+    let product = await getProductBySlug(id);
+    if (!product) {
+      product = await getProductById(id);
+    }
 
-  if (!product) {
-    notFound();
-  }
+    if (!product) {
+      notFound();
+    }
 
-  const relatedProducts = getRelatedProducts(products, product, 4);
+    // Get all products for related products calculation
+    const allProducts = await getAllProducts();
+    const relatedProducts = getRelatedProducts(allProducts, product, 4);
 
   // Product structured data
   const productStructuredData = {
@@ -228,4 +253,8 @@ export default async function ProductPage({ params }: ProductPageProps) {
       </div>
     </>
   );
+  } catch (error) {
+    console.error('Error loading product page:', error);
+    notFound();
+  }
 }

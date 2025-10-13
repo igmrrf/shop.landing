@@ -3,8 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Product } from '@/lib/types';
-import { products } from '@/lib/data/products';
-import { brands, categories, conditions } from '@/lib/data/products';
+import { useProduct, useProducts } from '@/hooks/useProducts';
 
 interface ProductEditPageProps {
   params: {
@@ -14,10 +13,14 @@ interface ProductEditPageProps {
 
 export default function ProductEditPage({ params }: ProductEditPageProps) {
   const router = useRouter();
-  const [product, setProduct] = useState<Product | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [formData, setFormData] = useState<Partial<Product>>({});
+
+  // Fetch product data from API
+  const { product, loading: isLoading, error } = useProduct({ id: params.id });
+  
+  // Fetch metadata for form options
+  const { metadata } = useProducts({ includeMetadata: true });
 
   // Check if running on localhost
   useEffect(() => {
@@ -30,15 +33,14 @@ export default function ProductEditPage({ params }: ProductEditPageProps) {
         return;
       }
     }
+  }, [router]);
 
-    // Find the product
-    const foundProduct = products.find(p => p.id === params.id);
-    if (foundProduct) {
-      setProduct(foundProduct);
-      setFormData(foundProduct);
+  // Update form data when product loads
+  useEffect(() => {
+    if (product) {
+      setFormData(product);
     }
-    setIsLoading(false);
-  }, [params.id, router]);
+  }, [product]);
 
   const handleInputChange = (field: keyof Product, value: any) => {
     setFormData(prev => ({
@@ -99,11 +101,13 @@ export default function ProductEditPage({ params }: ProductEditPageProps) {
     );
   }
 
-  if (!product) {
+  if (error || (!product && !isLoading)) {
     return (
       <div className="text-center py-12">
         <h2 className="text-2xl font-bold text-gray-900 mb-4">Product Not Found</h2>
-        <p className="text-gray-600 mb-6">The product you're trying to edit doesn't exist.</p>
+        <p className="text-gray-600 mb-6">
+          {error || "The product you're trying to edit doesn't exist."}
+        </p>
         <button
           onClick={() => router.push('/')}
           className="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary-dark transition-colors"
@@ -152,7 +156,7 @@ export default function ProductEditPage({ params }: ProductEditPageProps) {
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary"
               >
                 <option value="">Select Brand</option>
-                {brands.map(brand => (
+                {metadata?.brands.map(brand => (
                   <option key={brand} value={brand}>{brand}</option>
                 ))}
               </select>
@@ -168,7 +172,7 @@ export default function ProductEditPage({ params }: ProductEditPageProps) {
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary"
               >
                 <option value="">Select Category</option>
-                {categories.map(category => (
+                {metadata?.categories.map(category => (
                   <option key={category} value={category}>{category}</option>
                 ))}
               </select>
@@ -184,7 +188,7 @@ export default function ProductEditPage({ params }: ProductEditPageProps) {
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary"
               >
                 <option value="">Select Condition</option>
-                {conditions.map(condition => (
+                {metadata?.conditions.map(condition => (
                   <option key={condition} value={condition}>{condition}</option>
                 ))}
               </select>

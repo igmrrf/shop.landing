@@ -1,13 +1,29 @@
-// Export all product data and related utilities
+// Export database functions for product data
 export {
-  products,
-  brands,
-  categories,
-  conditions,
+  getAllProducts,
+  getProductById,
+  getProductBySlug,
   getProductsByCategory,
   getProductsByBrand,
   getProductsByCondition,
-  getPriceRange
+  getPriceRange,
+  getBrands,
+  getCategories,
+  getConditions,
+  createProduct,
+  updateProduct,
+  deleteProduct,
+  checkDatabaseConnection,
+  getDatabaseStats,
+  prisma
+} from './database';
+
+// Export original mock data for fallback or migration purposes
+export {
+  products as mockProducts,
+  brands as mockBrands,
+  categories as mockCategories,
+  conditions as mockConditions
 } from './products';
 
 // Re-export types for convenience
@@ -26,6 +42,8 @@ export {
   formatDiscount,
   getConditionBadgeColor,
   getCategoryDisplayName,
+  createSlug,
+  generateSlugFromId,
   generateProductSlug,
   parseProductSlug,
   isProductOnSale,

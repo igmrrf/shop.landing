@@ -25,7 +25,7 @@ export default function ProductCard({ product, onClick }: ProductCardProps) {
     }).format(price);
   };
 
-  const productSlug = generateProductSlug(product);
+  const productSlug = product.slug || generateProductSlug(product);
   
   // Check if running on localhost for development features
   const isLocalhost = typeof window !== 'undefined' && 

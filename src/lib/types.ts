@@ -1,5 +1,6 @@
 export interface Product {
   id: string;
+  slug?: string; // Optional for mock data, required in database
   name: string;
   brand: 'Apple' | 'Samsung' | 'Google' | 'LG';
   category: 'mobile' | 'desktop' | 'monitor';
@@ -10,6 +11,7 @@ export interface Product {
   specifications: Record<string, string>;
   description: string;
   inStock: boolean;
+  quantity?: number; // Optional for backward compatibility with mock data
 }
 
 export interface FilterOptions {

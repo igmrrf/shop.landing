@@ -7,7 +7,7 @@ This design implements a simple PostgreSQL database-backed product management sy
 ## Architecture
 
 ### Database Layer
-- **PostgreSQL Database**: Primary data store for all product information
+- **Neon Serverless PostgreSQL**: Primary data store for all product information
 - **Prisma ORM**: Simple database client with schema management
 
 ### API Layer
@@ -93,7 +93,7 @@ model Product {
 ## Implementation Approach
 
 ### Simple Implementation Steps
-1. Set up PostgreSQL database and Prisma
+1. Set up Neon serverless PostgreSQL database and Prisma
 2. Create basic API endpoints for products
 3. Migrate demo data to database
 4. Update admin interface to use database

@@ -2,11 +2,11 @@ import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Product, FilterOptions } from '@/lib/types';
 import { filterProducts, sortProducts } from '@/lib/utils';
-import { getPriceRange } from '@/lib/data/products';
 import { useDebounce } from './useDebounce';
 
 interface UseProductFiltersProps {
   products: Product[];
+  priceRange?: [number, number];
   enableUrlState?: boolean;
   initialFilters?: FilterOptions;
   initialSortBy?: 'price-asc' | 'price-desc' | 'name' | 'newest';
@@ -33,13 +33,22 @@ interface UseProductFiltersReturn {
 
 export function useProductFilters({ 
   products, 
+  priceRange: providedPriceRange,
   enableUrlState = true,
   initialFilters,
   initialSortBy
 }: UseProductFiltersProps): UseProductFiltersReturn {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const priceRange = getPriceRange();
+  
+  // Calculate price range from products if not provided
+  const priceRange = useMemo(() => {
+    if (providedPriceRange) return providedPriceRange;
+    if (products.length === 0) return [0, 1000] as [number, number];
+    
+    const prices = products.map(p => p.price);
+    return [Math.min(...prices), Math.max(...prices)] as [number, number];
+  }, [providedPriceRange, products]);
   
   // Create default values
   const defaultFilters = useMemo(() => initialFilters || {

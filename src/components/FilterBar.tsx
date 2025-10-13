@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect } from 'react';
 import { FilterOptions } from '@/lib/types';
-import { brands, categories, conditions, getPriceRange } from '@/lib/data/products';
 import { useGlobalState } from '@/lib/store';
 import DualRangeSlider from '@/components/ui/DualRangeSlider';
 
@@ -10,11 +9,20 @@ interface FilterBarProps {
   filters: FilterOptions;
   onFiltersChange: (filters: FilterOptions) => void;
   onClearFilters: () => void;
+  metadata: {
+    brands: string[];
+    categories: string[];
+    conditions: string[];
+    priceRange: [number, number];
+    totalCount: number;
+  };
 }
 
-export default function FilterBar({ filters, onFiltersChange, onClearFilters }: FilterBarProps) {
+export default function FilterBar({ filters, onFiltersChange, onClearFilters, metadata }: FilterBarProps) {
   const { state, toggleFilterPanel, setFilterPanelOpen } = useGlobalState();
-  const [priceRange] = useState(getPriceRange());
+  const [priceRange] = useState(metadata.priceRange);
+  
+  const { brands, categories, conditions } = metadata;
 
   // Use global state for mobile filter panel state, default to collapsed on mobile
   const [isMobile, setIsMobile] = useState(false);

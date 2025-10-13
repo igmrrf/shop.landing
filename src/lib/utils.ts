@@ -33,15 +33,15 @@ export function generateWhatsAppMessage(message: WhatsAppMessage): string {
     return generateCartWhatsAppMessage(message.cartItems, message.totalPrice || 0);
   } else if (message.messageType === 'product-specific' && message.productName) {
     let messageText = `Hi! I'm interested in the ${message.productName}`;
-    
+
     if (message.condition) {
       messageText += ` (${message.condition})`;
     }
-    
+
     if (message.price) {
       messageText += ` listed for ${formatPrice(message.price)}`;
     }
-    
+
     messageText += '. Is it still available?';
     return messageText;
   } else {
@@ -62,10 +62,10 @@ export function generateWhatsAppUrl(
     if (!cleanPhoneNumber || cleanPhoneNumber.length < 10) {
       throw new Error('Invalid phone number format');
     }
-    
+
     const messageText = generateWhatsAppMessage(message);
     const encodedMessage = encodeURIComponent(messageText);
-    
+
     return `https://wa.me/${cleanPhoneNumber}?text=${encodedMessage}`;
   } catch (error) {
     console.error('Error generating WhatsApp URL:', error);
@@ -121,19 +121,19 @@ export function openWhatsApp(
 ): void {
   try {
     const whatsappURL = generateWhatsAppUrl(phoneNumber, message);
-    
+
     // Check if WhatsApp is available (basic check)
     const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
       navigator.userAgent
     );
-    
+
     if (isMobile) {
       // On mobile, try to open WhatsApp app first
       window.location.href = whatsappURL;
     } else {
       // On desktop, open in new tab
       const newWindow = window.open(whatsappURL, '_blank', 'noopener,noreferrer');
-      
+
       // If popup was blocked, try alternative
       if (!newWindow) {
         window.location.href = whatsappURL;
@@ -141,7 +141,7 @@ export function openWhatsApp(
     }
   } catch (error) {
     console.error('Failed to open WhatsApp:', error);
-    
+
     // Execute fallback callback if provided
     if (fallbackCallback) {
       fallbackCallback(phoneNumber);
@@ -177,38 +177,38 @@ export function filterProducts(
     // Text search
     if (query) {
       const searchTerm = query.toLowerCase();
-      const matchesSearch = 
+      const matchesSearch =
         product.name.toLowerCase().includes(searchTerm) ||
         product.brand.toLowerCase().includes(searchTerm) ||
         product.description.toLowerCase().includes(searchTerm) ||
-        Object.values(product.specifications).some(spec => 
+        Object.values(product.specifications).some(spec =>
           spec.toLowerCase().includes(searchTerm)
         );
-      
+
       if (!matchesSearch) return false;
     }
-    
+
     // Brand filter
     if (filters.brands && filters.brands.length > 0) {
       if (!filters.brands.includes(product.brand)) return false;
     }
-    
+
     // Category filter
     if (filters.categories && filters.categories.length > 0) {
       if (!filters.categories.includes(product.category)) return false;
     }
-    
+
     // Condition filter
     if (filters.conditions && filters.conditions.length > 0) {
       if (!filters.conditions.includes(product.condition)) return false;
     }
-    
+
     // Price range filter
     if (filters.priceRange) {
       const [minPrice, maxPrice] = filters.priceRange;
       if (product.price < minPrice || product.price > maxPrice) return false;
     }
-    
+
     return true;
   });
 }
@@ -221,7 +221,7 @@ export function sortProducts(
   sortBy: 'price-asc' | 'price-desc' | 'name' | 'newest'
 ): Product[] {
   const sorted = [...products];
-  
+
   switch (sortBy) {
     case 'price-asc':
       return sorted.sort((a, b) => a.price - b.price);
@@ -245,7 +245,7 @@ export function debounce<T extends (...args: any[]) => any>(
   wait: number
 ): (...args: Parameters<T>) => void {
   let timeout: NodeJS.Timeout;
-  
+
   return (...args: Parameters<T>) => {
     clearTimeout(timeout);
     timeout = setTimeout(() => func(...args), wait);
@@ -259,13 +259,13 @@ export function getFilterOptions(products: Product[]) {
   const brands = [...new Set(products.map(p => p.brand))];
   const categories = [...new Set(products.map(p => p.category))];
   const conditions = [...new Set(products.map(p => p.condition))];
-  
+
   const prices = products.map(p => p.price);
   const priceRange: [number, number] = [
     Math.min(...prices),
     Math.max(...prices)
   ];
-  
+
   return {
     brands,
     categories,
@@ -319,18 +319,81 @@ export function getCategoryDisplayName(category: Product['category']): string {
 }
 
 /**
- * Generate product URL slug
+ * Generate a URL-friendly slug from text
  */
-export function generateProductSlug(product: Product): string {
-  // Since product IDs are already URL-friendly, just use the ID
-  return product.id;
+export function createSlug(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[^a-z0-9\s-]/g, '') // Remove special characters
+    .replace(/\s+/g, '-') // Replace spaces with hyphens
+    .replace(/-+/g, '-') // Replace multiple hyphens with single
+    .trim()
+    .replace(/^-+|-+$/g, ''); // Remove leading/trailing hyphens
 }
 
 /**
- * Parse product slug to get ID
+ * Generate product slug from existing ID (for migration)
+ */
+export function generateSlugFromId(id: string): string {
+  return id; // Use existing ID as slug for migration
+}
+
+/**
+ * Generate product slug from name and specifications
+ */
+export function generateProductSlug(
+  name: string,
+  brand: string,
+  specifications: Record<string, string>
+): string;
+
+/**
+ * Generate product slug from Product object
+ */
+export function generateProductSlug(product: Product): string;
+
+export function generateProductSlug(
+  nameOrProduct: string | Product,
+  brand?: string,
+  specifications?: Record<string, string>
+): string {
+  // Handle Product object overload
+  if (typeof nameOrProduct === 'object') {
+    const product = nameOrProduct;
+    return generateProductSlug(product.name, product.brand, product.specifications);
+  }
+
+  // Handle individual parameters
+  const name = nameOrProduct as string;
+  const productBrand = brand!;
+  const productSpecs = specifications!;
+
+  // Get key specifications for slug generation
+  const storage = productSpecs.Storage || productSpecs.Memory || '';
+  const color = productSpecs.Color || '';
+
+  // Create base slug from name and brand
+  let slug = createSlug(`${productBrand} ${name}`);
+
+  // Add storage if available
+  if (storage) {
+    const storageSlug = createSlug(storage);
+    slug += `-${storageSlug}`;
+  }
+
+  // Add color if available and not too generic
+  if (color && !['black', 'white', 'silver'].includes(color.toLowerCase())) {
+    const colorSlug = createSlug(color);
+    slug += `-${colorSlug}`;
+  }
+
+  return slug;
+}
+
+/**
+ * Parse product slug to get slug (for URL routing)
  */
 export function parseProductSlug(slug: string): string {
-  // Since product IDs are already URL-friendly, just return the slug as the ID
   return slug;
 }
 
@@ -361,16 +424,16 @@ export function searchProductsWithHighlight(
   query: string
 ): Array<Product & { highlightedName?: string; highlightedDescription?: string }> {
   if (!query) return products;
-  
+
   const searchTerm = query.toLowerCase();
-  
+
   return products
     .filter(product => {
       return (
         product.name.toLowerCase().includes(searchTerm) ||
         product.brand.toLowerCase().includes(searchTerm) ||
         product.description.toLowerCase().includes(searchTerm) ||
-        Object.values(product.specifications).some(spec => 
+        Object.values(product.specifications).some(spec =>
           spec.toLowerCase().includes(searchTerm)
         )
       );
@@ -380,11 +443,11 @@ export function searchProductsWithHighlight(
         const regex = new RegExp(`(${query})`, 'gi');
         return text.replace(regex, '<mark>$1</mark>');
       };
-      
+
       return {
         ...product,
-        highlightedName: product.name.toLowerCase().includes(searchTerm) 
-          ? highlightText(product.name) 
+        highlightedName: product.name.toLowerCase().includes(searchTerm)
+          ? highlightText(product.name)
           : product.name,
         highlightedDescription: product.description.toLowerCase().includes(searchTerm)
           ? highlightText(product.description)
@@ -402,8 +465,8 @@ export function getRelatedProducts(
   count: number = 4
 ): Product[] {
   return products
-    .filter(p => 
-      p.id !== currentProduct.id && 
+    .filter(p =>
+      p.id !== currentProduct.id &&
       p.inStock &&
       (p.brand === currentProduct.brand || p.category === currentProduct.category)
     )
@@ -525,7 +588,7 @@ export function generateCartWhatsAppMessage(cartItems: Array<{
   let message = 'Hi! I\'m interested in purchasing the following items from Hikari:\n\n';
   message += '📱 *ORDER DETAILS*\n';
   message += '━━━━━━━━━━━━━━━━━━━━\n\n';
-  
+
   cartItems.forEach((item, index) => {
     const subtotal = calculateCartItemSubtotal(item.product.price, item.quantity);
     message += `${index + 1}. *${item.product.name}*\n`;

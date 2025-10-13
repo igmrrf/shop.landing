@@ -11,16 +11,23 @@ import Footer from '@/components/Footer';
 import ErrorBoundary, { NetworkError } from '@/components/ui/ErrorBoundary';
 import { ProductGridSkeleton, FilterSkeleton } from '@/components/ui/Skeleton';
 import { Product, FilterOptions } from '@/lib/types';
-import { products } from '@/lib/data/products';
+import { useProducts } from '@/hooks/useProducts';
 import { useProductFilters } from '@/hooks/useProductFilters';
 import { useGlobalState } from '@/lib/store';
 
 function ProductShowcase() {
-  const [isLoading, setIsLoading] = useState(true);
-  const [hasError, setHasError] = useState(false);
   const [retryCount, setRetryCount] = useState(0);
   
   const { state } = useGlobalState();
+
+  // Fetch products from database via API
+  const { 
+    products, 
+    metadata, 
+    loading: productsLoading, 
+    error: productsError, 
+    refetch 
+  } = useProducts({ includeMetadata: true });
 
   const {
     query,
@@ -36,26 +43,19 @@ function ProductShowcase() {
     clearAll
   } = useProductFilters({ 
     products, 
+    priceRange: metadata?.priceRange,
     enableUrlState: true
   });
 
-  // Only show loading state on initial app load, not on navigation
+  const isLoading = productsLoading;
+  const hasError = !!productsError;
+
+  // Handle products loading and error states
   useEffect(() => {
-    // Check if this is a fresh page load vs navigation
-    const isInitialLoad = !window.performance.getEntriesByType('navigation')[0] || 
-                         (window.performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming).type === 'reload';
-    
-    if (isInitialLoad) {
-      const timer = setTimeout(() => {
-        setIsLoading(false);
-      }, 500); // Reduced from 800ms to 500ms for better UX
-      
-      return () => clearTimeout(timer);
-    } else {
-      // For navigation, show content immediately
-      setIsLoading(false);
+    if (productsError) {
+      console.error('Products loading error:', productsError);
     }
-  }, []);
+  }, [productsError]);
 
   const handleProductClick = (product: Product) => {
     // Navigation is handled by the ProductCard component's Link
@@ -63,14 +63,8 @@ function ProductShowcase() {
   };
 
   const handleRetry = () => {
-    setHasError(false);
-    setIsLoading(true);
     setRetryCount(prev => prev + 1);
-    
-    // Simulate retry
-    setTimeout(() => {
-      setIsLoading(false);
-    }, 1000);
+    refetch(); // Refetch products from API
   };
 
   // Show error state if there's an error
@@ -107,6 +101,7 @@ function ProductShowcase() {
                     <SearchBar
                       query={query}
                       onQueryChange={setQuery}
+                      products={products}
                       placeholder="Search products, brands, or categories..."
                     />
                   </div>
@@ -140,11 +135,12 @@ function ProductShowcase() {
           </div>
 
           {/* Filter Bar */}
-          {!isLoading && (
+          {!isLoading && metadata && (
             <FilterBar
               filters={filters}
               onFiltersChange={setFilters}
               onClearFilters={clearFilters}
+              metadata={metadata}
             />
           )}
 

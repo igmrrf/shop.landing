@@ -347,7 +347,7 @@ export default function ProductDetail({ product, relatedProducts = [] }: Product
           <h2 className="text-2xl lg:text-3xl font-bold text-gray-900 mb-6 lg:mb-8">Related Products</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-4 sm:gap-6 lg:gap-8">
             {relatedProducts.map((relatedProduct) => {
-              const relatedProductSlug = generateProductSlug(relatedProduct);
+              const relatedProductSlug = relatedProduct.slug || generateProductSlug(relatedProduct);
               return (
                 <Link
                   key={relatedProduct.id}

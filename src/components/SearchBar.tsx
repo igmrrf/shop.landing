@@ -3,11 +3,11 @@
 import { useState, useRef, useEffect } from 'react';
 import { useDebounce } from '@/hooks/useDebounce';
 import { Product } from '@/lib/types';
-import { products } from '@/lib/data/products';
 
 interface SearchBarProps {
   query: string;
   onQueryChange: (query: string) => void;
+  products?: Product[];
   placeholder?: string;
 }
 
@@ -18,7 +18,7 @@ interface SearchSuggestion {
   product?: Product;
 }
 
-export default function SearchBar({ query, onQueryChange, placeholder = "Search products..." }: SearchBarProps) {
+export default function SearchBar({ query, onQueryChange, products = [], placeholder = "Search products..." }: SearchBarProps) {
   const [isFocused, setIsFocused] = useState(false);
   const [suggestions, setSuggestions] = useState<SearchSuggestion[]>([]);
   const [selectedIndex, setSelectedIndex] = useState(-1);
