@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { UploadButton, UploadDropzone } from '@/lib/utils/uploadthing';
 
 interface ImageUploadProps {
   images: string[];
@@ -27,7 +26,6 @@ export default function ImageUpload({ images, onChange, error, maxImages = 5 }: 
     newImages[index] = value;
     onChange(newImages);
 
-    // Validate URL
     const newUrlErrors = { ...urlErrors };
     if (value && !isValidImageUrl(value)) {
       newUrlErrors[index] = 'Please enter a valid image URL (jpg, png, gif, webp, svg)';
@@ -47,10 +45,8 @@ export default function ImageUpload({ images, onChange, error, maxImages = 5 }: 
     const newImages = images.filter((_, i) => i !== index);
     onChange(newImages);
 
-    // Remove URL error for this index
     const newUrlErrors = { ...urlErrors };
     delete newUrlErrors[index];
-    // Shift errors for remaining images
     const shiftedErrors: Record<number, string> = {};
     Object.entries(newUrlErrors).forEach(([key, value]) => {
       const keyNum = parseInt(key, 10);
@@ -63,47 +59,53 @@ export default function ImageUpload({ images, onChange, error, maxImages = 5 }: 
     setUrlErrors(shiftedErrors);
   };
 
-  const handleUploadComplete = (index: number, res: Array<{ url: string }>) => {
-    const firstUploaded = res?.[0];
-    if (firstUploaded) {
-      const newImages = [...images];
-
-      // If uploading to an empty slot, fill that slot
-      if (index < newImages.length && !newImages[index]) {
-        newImages[index] = firstUploaded.url;
-
-        // If there are more uploaded files, add them to the end
-        if (res.length > 1) {
-          const additionalImages = res.slice(1).map((file) => file.url);
-          newImages.push(...additionalImages);
-        }
-      } else {
-        // If uploading to a filled slot or beyond current length, add to the end
-        const newImageUrls = res.map((file) => file.url);
-        newImages.push(...newImageUrls);
-      }
-
-      // Remove any empty strings and limit to maxImages
-      const cleanedImages = newImages.filter((img) => img !== '').slice(0, maxImages);
-      onChange(cleanedImages);
+  const uploadToCloudinary = async (file: File) => {
+    const cloudName = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
+    const uploadPreset = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET;
+    
+    if (!cloudName || !uploadPreset) {
+      throw new Error('Cloudinary configuration is missing. Please set VITE_CLOUDINARY_CLOUD_NAME and VITE_CLOUDINARY_UPLOAD_PRESET in your environment.');
     }
-    setUploadingIndex(null);
+
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('upload_preset', uploadPreset);
+
+    const response = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
+      method: 'POST',
+      body: formData,
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json();
+      throw new Error(errorData.error?.message || 'Upload failed');
+    }
+
+    const data = await response.json();
+    return data.secure_url as string;
   };
 
-  const handleUploadError = (error: Error) => {
-    console.error('Upload error:', error);
-    setUploadingIndex(null);
+  const handleFileUpload = async (index: number, file: File) => {
+    try {
+      setUploadingIndex(index);
+      const url = await uploadToCloudinary(file);
+      
+      const newImages = [...images];
+      newImages[index] = url;
+      
+      const cleanedImages = newImages.filter((img) => img !== '').slice(0, maxImages);
+      if (newImages.length > cleanedImages.length) {
+         onChange(newImages);
+      } else {
+         onChange(cleanedImages);
+      }
 
-    // Show user-friendly error message
-    const errorMessage = error.message.includes('FileSizeMismatch')
-      ? 'File size too large. Please use an image under 4MB.'
-      : error.message.includes('FileCountMismatch')
-        ? 'Too many files. Please upload one image at a time.'
-        : error.message.includes('InvalidFileType')
-          ? 'Invalid file type. Please upload an image file (JPG, PNG, GIF, WebP).'
-          : `Upload failed: ${error.message}`;
-
-    alert(errorMessage);
+    } catch (err) {
+      console.error('Upload error:', err);
+      alert(err instanceof Error ? err.message : 'Upload failed');
+    } finally {
+      setUploadingIndex(null);
+    }
   };
 
   const getFieldClassName = (baseClassName: string) => {
@@ -119,18 +121,8 @@ export default function ImageUpload({ images, onChange, error, maxImages = 5 }: 
       {images.length === 0 && (
         <div className="text-center py-8 border-2 border-dashed border-gray-300 rounded-lg bg-gray-50">
           <div className="text-gray-500 mb-2">
-            <svg
-              className="w-12 h-12 mx-auto mb-2 text-gray-400"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={1}
-                d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
-              />
+            <svg className="w-12 h-12 mx-auto mb-2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
             </svg>
             <p className="text-sm">No images added yet</p>
             <p className="text-xs text-gray-400 mt-1">Add at least one product image</p>
@@ -151,7 +143,6 @@ export default function ImageUpload({ images, onChange, error, maxImages = 5 }: 
             </button>
           </div>
 
-          {/* URL Input */}
           <div>
             <label className="block text-xs font-medium text-gray-600 mb-1">Image URL</label>
             <input
@@ -159,14 +150,11 @@ export default function ImageUpload({ images, onChange, error, maxImages = 5 }: 
               value={image}
               onChange={(e) => handleImageChange(index, e.target.value)}
               placeholder="https://example.com/image.jpg"
-              className={getFieldClassName(
-                'w-full px-3 py-2 border rounded-lg focus:ring-2 text-sm',
-              )}
+              className={getFieldClassName('w-full px-3 py-2 border rounded-lg focus:ring-2 text-sm')}
             />
             {urlErrors[index] && <p className="mt-1 text-xs text-red-600">{urlErrors[index]}</p>}
           </div>
 
-          {/* Upload Options */}
           <div>
             <label className="block text-xs font-medium text-gray-600 mb-1">Or upload a file</label>
             <div className="relative">
@@ -179,46 +167,25 @@ export default function ImageUpload({ images, onChange, error, maxImages = 5 }: 
                 </div>
               ) : (
                 <div className="space-y-2">
-                  {/* Upload Button */}
-                  <UploadButton
-                    endpoint="productImageUploader"
-                    onClientUploadComplete={(res) => handleUploadComplete(index, res)}
-                    onUploadError={handleUploadError}
-                    onUploadBegin={() => setUploadingIndex(index)}
-                    appearance={{
-                      button:
-                        'bg-primary hover:bg-primary-dark text-white px-4 py-2 rounded-lg text-sm transition-colors w-full',
-                      allowedContent: 'text-xs text-gray-500 mt-1',
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) handleFileUpload(index, file);
                     }}
-                  />
-
-                  {/* Or Divider */}
-                  <div className="flex items-center gap-2 text-xs text-gray-400">
-                    <div className="flex-1 h-px bg-gray-200"></div>
-                    <span>or drag & drop</span>
-                    <div className="flex-1 h-px bg-gray-200"></div>
-                  </div>
-
-                  {/* Upload Dropzone */}
-                  <UploadDropzone
-                    endpoint="productImageUploader"
-                    onClientUploadComplete={(res) => handleUploadComplete(index, res)}
-                    onUploadError={handleUploadError}
-                    onUploadBegin={() => setUploadingIndex(index)}
-                    appearance={{
-                      container:
-                        'border-2 border-dashed border-gray-300 rounded-lg p-4 hover:border-primary transition-colors',
-                      uploadIcon: 'text-gray-400',
-                      label: 'text-sm text-gray-600',
-                      allowedContent: 'text-xs text-gray-500',
-                    }}
+                    className="block w-full text-sm text-gray-500
+                      file:mr-4 file:py-2 file:px-4
+                      file:rounded-lg file:border-0
+                      file:text-sm file:font-medium
+                      file:bg-primary file:text-white
+                      hover:file:bg-primary/90 cursor-pointer border border-gray-300 rounded-lg"
                   />
                 </div>
               )}
             </div>
           </div>
 
-          {/* Image Preview */}
           {image && (
             <div>
               <label className="block text-xs font-medium text-gray-600 mb-1">Preview</label>
