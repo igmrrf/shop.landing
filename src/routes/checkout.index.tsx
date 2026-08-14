@@ -17,15 +17,15 @@ export const Route = createFileRoute('/checkout/')({
 function CheckoutPage() {
   const navigate = useNavigate();
   const { state } = useGlobalState();
-  const { cart } = state;
+  const { cart, isHydrated } = state;
 
   useEffect(() => {
-    if (cart.items.length === 0) {
+    if (isHydrated && cart.items.length === 0) {
       navigate({ to: '/' });
     }
-  }, [cart.items.length, navigate]);
+  }, [isHydrated, cart.items.length, navigate]);
 
-  if (cart.items.length === 0) {
+  if (!isHydrated || cart.items.length === 0) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">

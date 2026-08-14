@@ -87,29 +87,14 @@ function AddressFormContent({
   });
 
   const formValues = form.state.values;
+  const isValid = form.state.canSubmit;
 
   useEffect(() => {
     onChange(formValues);
-
-    const isEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formValues.email);
-    const isPhoneValid = /^(\+234|0)[789][01]\d{8}$/.test(formValues.phone.replace(/\s/g, ''));
-    const isPostalValid = /^\d{6}$/.test(formValues.postalCode);
-    const isStateValid = NIGERIAN_STATES.includes(formValues.state);
-
-    const isValid =
-      formValues.firstName.trim().length >= 2 &&
-      formValues.lastName.trim().length >= 2 &&
-      isEmailValid &&
-      isPhoneValid &&
-      formValues.street.trim().length >= 5 &&
-      formValues.city.trim().length >= 2 &&
-      isStateValid &&
-      isPostalValid;
-
     if (onValidationChange) {
       onValidationChange(isValid);
     }
-  }, [formValues, onChange, onValidationChange]);
+  }, [formValues, isValid, onChange, onValidationChange]);
 
   useEffect(() => {
     if (firstInputRef.current && !address?.firstName) {

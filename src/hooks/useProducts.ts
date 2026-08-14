@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import type { Product } from '@/lib/types';
 import {
   fetchProductByIdServer,
@@ -37,7 +37,7 @@ export function useProducts(options: UseProductsOptions = {}): UseProductsReturn
   const includeMetadata = options.includeMetadata ?? false;
   const inStockOnly = options.inStockOnly ?? false;
 
-  const { data, isLoading, error, refetch, isFetching } = useQuery({
+  const { data, refetch, isFetching } = useSuspenseQuery({
     queryKey: ['products', { includeMetadata, inStockOnly }],
     queryFn: () =>
       fetchProductsServer({
@@ -51,8 +51,8 @@ export function useProducts(options: UseProductsOptions = {}): UseProductsReturn
   return {
     products: data?.products ?? [],
     metadata: data?.metadata,
-    loading: isLoading,
-    error: error instanceof Error ? error.message : null,
+    loading: false, // Suspense handles loading
+    error: null, // ErrorBoundary handles errors
     refetch,
     isFetching,
   };

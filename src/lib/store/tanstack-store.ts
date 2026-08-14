@@ -464,6 +464,7 @@ export const storeActions = {
     globalStore.setState((state) => ({
       ...state,
       ...persistedState,
+      isHydrated: true,
       cart: {
         ...state.cart,
         ...(persistedState.cart || {}),

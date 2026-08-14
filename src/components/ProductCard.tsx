@@ -25,9 +25,7 @@ export default function ProductCard({ product, onClick }: ProductCardProps) {
 
   const productSlug = product.slug || generateProductSlug(product);
 
-  const isLocalhost =
-    typeof window !== 'undefined' &&
-    (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+  const isLocalhost = import.meta.env.DEV;
 
   return (
     <div className="group bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden transition-all duration-300 hover:shadow-lg hover:scale-[1.02] hover:border-primary/20 active:scale-[0.98] touch-manipulation flex flex-col h-full">
@@ -135,9 +133,7 @@ export default function ProductCard({ product, onClick }: ProductCardProps) {
             variant="primary"
             className="w-full"
             showIcon={true}
-          >
-            {product.inStock ? 'Add to Cart' : 'Out of Stock'}
-          </AddToCartButton>
+          />
         </div>
       </div>
     </div>

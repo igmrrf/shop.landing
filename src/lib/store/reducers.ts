@@ -425,6 +425,7 @@ export const globalStateReducer = (state: GlobalState, action: GlobalStateAction
 
     default:
       return {
+        isHydrated: state.isHydrated,
         cart: cartReducer(state.cart, action),
         userPreferences: userPreferencesReducer(state.userPreferences, action),
         ui: uiReducer(state.ui, action),
@@ -435,6 +436,7 @@ export const globalStateReducer = (state: GlobalState, action: GlobalStateAction
 
 // Initial state factory
 export const getInitialState = (): GlobalState => ({
+  isHydrated: false,
   cart: {
     items: [],
     totalItems: 0,

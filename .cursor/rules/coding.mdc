@@ -1,11 +1,13 @@
 ---
-description: Universal repository engineering and coding standards
+description: TypeScript and React engineering and coding standards
 globs: *
 alwaysApply: true
 ---
 
-Always adhere to the authoritative engineering standards in `CODING.md` and `docs/`:
+Always adhere to `CODING.md` and `docs/CODING_TYPESCRIPT.md`:
 - No explanatory comments.
-- No backwards-compatibility `if`-branch shims.
-- Single responsibility, early returns, max nesting depth 3.
-- Strict typing (zero `any`, schema-first boundaries).
+- Use `for...of` loops for side effects / no-return operations; `.map()` strictly for transformations.
+- Extract standalone hooks (`use*.ts`) when hook logic is reused >2 times.
+- Component body cap <= 150 lines, Function <= 60 lines, File <= 400 lines.
+- Zero `any`, schema-first validation (Zod), explicit `import type`.
+- No TypeScript `enum` or `namespace` (use `object-as-const` and ES modules).

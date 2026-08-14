@@ -19,7 +19,6 @@ interface ProductDetailProps {
 
 export default function ProductDetail({ product, relatedProducts = [] }: ProductDetailProps) {
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
-  const [isImageLoading, setIsImageLoading] = useState(true);
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
   const { contactForProduct } = useWhatsApp();
 
@@ -106,11 +105,7 @@ export default function ProductDetail({ product, relatedProducts = [] }: Product
               priority
               quality={90}
               showLoadingPlaceholder={true}
-              onLoad={() => setIsImageLoading(false)}
             />
-
-            {/* Loading Skeleton */}
-            {isImageLoading && <div className="absolute inset-0 bg-gray-200 animate-pulse" />}
 
             {/* Navigation arrows for desktop and large tablets */}
             {product.images.length > 1 && (

@@ -33,9 +33,7 @@ export function GlobalStateProvider({ children, initialState }: GlobalStateProvi
     const hydrateFromStorage = async () => {
       try {
         const persistedState = await loadPersistedState();
-        if (Object.keys(persistedState).length > 0) {
-          storeActions.hydrateState(persistedState);
-        }
+        storeActions.hydrateState(persistedState || {});
       } catch (error) {
         console.error('Failed to hydrate state from storage:', error);
         storeActions.addNotification({

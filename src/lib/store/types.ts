@@ -52,6 +52,7 @@ export interface UIState {
 
 // Global state structure
 export interface GlobalState {
+  isHydrated: boolean;
   cart: CartState;
   userPreferences: UserPreferencesState;
   ui: UIState;
