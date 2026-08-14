@@ -34,8 +34,12 @@ export interface PaystackResponse {
 
 // Paystack configuration
 export const paystackConfig = {
-  publicKey: process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY || '',
-  secretKey: process.env.PAYSTACK_SECRET_KEY || '',
+  publicKey:
+    (typeof import.meta !== 'undefined' && import.meta.env?.VITE_PAYSTACK_PUBLIC_KEY) ||
+    (typeof process !== 'undefined' &&
+      (process.env.VITE_PAYSTACK_PUBLIC_KEY || process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY)) ||
+    '',
+  secretKey: (typeof process !== 'undefined' && process.env.PAYSTACK_SECRET_KEY) || '',
   baseUrl: 'https://api.paystack.co',
 };
 

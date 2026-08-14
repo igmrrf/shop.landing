@@ -6,7 +6,6 @@ import {
   createGeneralWhatsAppMessage,
   createProductWhatsAppMessage,
   formatPrice,
-  generateWhatsAppMessage,
   openWhatsApp,
 } from '@/lib/utils';
 
@@ -73,37 +72,30 @@ export function useWhatsApp({
       messageText += '📱 *CART DETAILS*\n';
       messageText += '━━━━━━━━━━━━━━━━━━━━\n\n';
 
-      cartItems.forEach((item, index) => {
+      let index = 1;
+      for (const item of cartItems) {
         const subtotal = item.product.price * item.quantity;
-        messageText += `${index + 1}. *${item.product.name}*\n`;
+        messageText += `${index}. *${item.product.name}*\n`;
         messageText += `   • Brand: ${item.product.brand}\n`;
         messageText += `   • Condition: ${item.product.condition}\n`;
         messageText += `   • Quantity: ${item.quantity}x\n`;
         messageText += `   • Price: ${formatPrice(subtotal)}\n\n`;
-      });
+        index += 1;
+      }
 
       messageText += '━━━━━━━━━━━━━━━━━━━━\n';
       messageText += `💰 *Total: ${formatPrice(totalPrice)}*\n\n`;
       messageText += 'Can you help me complete this order?';
 
       const message: WhatsAppMessage = {
-        messageType: 'cart',
+        messageType: 'custom',
+        customText: messageText,
         cartItems,
         totalPrice,
         totalItems,
       };
 
-      // Override the generated message with our custom checkout message
-      const originalGenerateMessage = generateWhatsAppMessage;
-      (window as any).tempGenerateMessage = originalGenerateMessage;
-      (window as any).generateWhatsAppMessage = () => messageText;
-
       openWhatsApp(phoneNumber, message, onFallback);
-
-      // Restore original function
-      setTimeout(() => {
-        (window as any).generateWhatsAppMessage = originalGenerateMessage;
-      }, 100);
     },
     [phoneNumber, onFallback],
   );
@@ -118,20 +110,11 @@ export function useWhatsApp({
         `Can you help me resolve this?`;
 
       const message: WhatsAppMessage = {
-        messageType: 'general',
+        messageType: 'custom',
+        customText: messageText,
       };
 
-      // Override message generation
-      const originalGenerateMessage = generateWhatsAppMessage;
-      (window as any).tempGenerateMessage = originalGenerateMessage;
-      (window as any).generateWhatsAppMessage = () => messageText;
-
       openWhatsApp(phoneNumber, message, onFallback);
-
-      // Restore original function
-      setTimeout(() => {
-        (window as any).generateWhatsAppMessage = originalGenerateMessage;
-      }, 100);
     },
     [phoneNumber, onFallback],
   );
@@ -162,31 +145,24 @@ export function useWhatsApp({
       messageText += '📱 *ORDER SUMMARY*\n';
       messageText += '━━━━━━━━━━━━━━━━━━━━\n\n';
 
-      cartItems.forEach((item, index) => {
-        messageText += `${index + 1}. ${item.product.name} (${item.quantity}x)\n`;
-      });
+      let index = 1;
+      for (const item of cartItems) {
+        messageText += `${index}. ${item.product.name} (${item.quantity}x)\n`;
+        index += 1;
+      }
 
       messageText += `\n💰 *Total: ${formatPrice(totalPrice)}*\n\n`;
       messageText += 'Can you help me complete my address and place this order?';
 
       const message: WhatsAppMessage = {
-        messageType: 'cart',
+        messageType: 'custom',
+        customText: messageText,
         cartItems,
         totalPrice,
         totalItems: cartItems.reduce((sum, item) => sum + item.quantity, 0),
       };
 
-      // Override message generation
-      const originalGenerateMessage = generateWhatsAppMessage;
-      (window as any).tempGenerateMessage = originalGenerateMessage;
-      (window as any).generateWhatsAppMessage = () => messageText;
-
       openWhatsApp(phoneNumber, message, onFallback);
-
-      // Restore original function
-      setTimeout(() => {
-        (window as any).generateWhatsAppMessage = originalGenerateMessage;
-      }, 100);
     },
     [phoneNumber, onFallback],
   );
@@ -217,14 +193,16 @@ export function useWhatsApp({
       messageText += '*ORDER ITEMS:*\n';
       messageText += '━━━━━━━━━━━━━━━━━━━━\n\n';
 
-      orderDetails.items.forEach((item, index) => {
+      let index = 1;
+      for (const item of orderDetails.items) {
         const subtotal = item.product.price * item.quantity;
-        messageText += `${index + 1}. *${item.product.name}*\n`;
+        messageText += `${index}. *${item.product.name}*\n`;
         messageText += `   • Brand: ${item.product.brand}\n`;
         messageText += `   • Condition: ${item.product.condition}\n`;
         messageText += `   • Quantity: ${item.quantity}x\n`;
         messageText += `   • Price: ${formatPrice(subtotal)}\n\n`;
-      });
+        index += 1;
+      }
 
       messageText += '━━━━━━━━━━━━━━━━━━━━\n';
       messageText += `💰 *Total: ${formatPrice(orderDetails.total)}*\n\n`;
@@ -232,23 +210,14 @@ export function useWhatsApp({
         'Please confirm this order and let me know the next steps for payment and delivery.';
 
       const message: WhatsAppMessage = {
-        messageType: 'cart',
+        messageType: 'custom',
+        customText: messageText,
         cartItems: orderDetails.items,
         totalPrice: orderDetails.total,
         totalItems: orderDetails.items.reduce((sum, item) => sum + item.quantity, 0),
       };
 
-      // Override message generation
-      const originalGenerateMessage = generateWhatsAppMessage;
-      (window as any).tempGenerateMessage = originalGenerateMessage;
-      (window as any).generateWhatsAppMessage = () => messageText;
-
       openWhatsApp(phoneNumber, message, onFallback);
-
-      // Restore original function
-      setTimeout(() => {
-        (window as any).generateWhatsAppMessage = originalGenerateMessage;
-      }, 100);
     },
     [phoneNumber, onFallback],
   );

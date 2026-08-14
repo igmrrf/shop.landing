@@ -1,109 +1,113 @@
-// WARNING: remove - Test file is not integrated into any test runner
-/**
- * Basic smoke tests for checkout components
- * These tests verify that components can render without throwing errors
- */
-
-import test, { describe } from 'node:test';
+import { render, screen } from '@testing-library/react';
 import React from 'react';
+import { describe, expect, it, vi } from 'vitest';
+import CheckoutErrorBoundary from '../CheckoutErrorBoundary';
+import {
+  AddressFormSkeleton,
+  CheckoutFormSkeleton,
+  PaymentSectionSkeleton,
+} from '../CheckoutSkeleton';
+import MobileCheckoutLayout from '../MobileCheckoutLayout';
+import NotificationSystem from '../NotificationSystem';
 
 // Mock the global state context
-const mockGlobalState = {
-  state: {
-    cart: {
-      items: [],
-      totalPrice: 0,
-      totalItems: 0,
-      isOpen: false,
+vi.mock('@/lib/store/context', () => ({
+  useGlobalState: () => ({
+    state: {
+      cart: {
+        items: [],
+        totalPrice: 0,
+        totalItems: 0,
+        isOpen: false,
+      },
+      ui: {
+        notifications: [
+          {
+            id: 'notif-1',
+            type: 'info',
+            title: 'Welcome',
+            message: 'Notification test message',
+            timestamp: new Date(),
+          },
+        ],
+        isMobileMenuOpen: false,
+        isFilterPanelOpen: false,
+        isCartOpen: false,
+        isLoading: false,
+        cartLoading: false,
+        cartOperations: {},
+      },
+      checkout: {
+        step: 'shipping',
+        shippingAddress: null,
+        billingAddress: null,
+        useSameAddress: true,
+        paymentMethod: null,
+        paymentReference: null,
+        order: null,
+        isProcessing: false,
+        errors: {},
+      },
     },
-    checkout: {
-      step: 'shipping' as const,
-      shippingAddress: null,
-      billingAddress: null,
-      useSameAddress: true,
-      paymentMethod: null,
-      paymentReference: null,
-      order: null,
-      isProcessing: false,
-      errors: {},
-    },
-  },
-  setCheckoutStep: jest.fn(),
-  setShippingAddress: jest.fn(),
-  setBillingAddress: jest.fn(),
-  setUseSameAddress: jest.fn(),
-};
-
-// Mock the useGlobalState hook
-jest.mock('@/lib/store/context', () => ({
-  useGlobalState: () => mockGlobalState,
+    removeNotification: vi.fn(),
+    setCheckoutStep: vi.fn(),
+    setShippingAddress: vi.fn(),
+    setBillingAddress: vi.fn(),
+    setUseSameAddress: vi.fn(),
+  }),
 }));
 
 // Mock the useWhatsApp hook
-jest.mock('@/hooks/useWhatsApp', () => ({
+vi.mock('@/hooks/useWhatsApp', () => ({
   useWhatsApp: () => ({
-    contactForAddressHelp: jest.fn(),
-    contactForCheckoutSupport: jest.fn(),
-    contactForPaymentIssue: jest.fn(),
-    contactForOrderCompletion: jest.fn(),
+    contactForAddressHelp: vi.fn(),
+    contactForCheckoutSupport: vi.fn(),
+    contactForPaymentIssue: vi.fn(),
+    contactForOrderCompletion: vi.fn(),
   }),
 }));
 
 // Mock TanStack router
-jest.mock('@tanstack/react-router', () => ({
-  useNavigate: () => jest.fn(),
+vi.mock('@tanstack/react-router', () => ({
+  useNavigate: () => vi.fn(),
   Link: ({ children, ...props }: any) => React.createElement('a', props, children),
 }));
 
-describe('Checkout Components Smoke Tests', () => {
-  test('Components can be imported without errors', () => {
-    // Test that all components can be imported
-    expect(() => {
-      require('../CheckoutErrorBoundary');
-      require('../CheckoutSkeleton');
-      require('../NotificationSystem');
-      require('../MobileCheckoutLayout');
-      require('../AccessibilityHelpers');
-    }).not.toThrow();
+describe('Checkout UI Components', () => {
+  it('CheckoutErrorBoundary renders children normally when no error is caught', () => {
+    render(
+      <CheckoutErrorBoundary>
+        <div>Checkout Children Content</div>
+      </CheckoutErrorBoundary>,
+    );
+
+    expect(screen.getByText('Checkout Children Content')).toBeDefined();
   });
 
-  test('CheckoutErrorBoundary renders children when no error', () => {
-    const CheckoutErrorBoundary = require('../CheckoutErrorBoundary').default;
+  it('renders skeleton loaders properly', () => {
+    const { container: formSkeleton } = render(<CheckoutFormSkeleton />);
+    expect(formSkeleton.querySelector('.animate-pulse')).toBeDefined();
 
-    const TestComponent = () => <div>Test Content</div>;
+    const { container: addressSkeleton } = render(<AddressFormSkeleton />);
+    expect(addressSkeleton.querySelector('.animate-pulse')).toBeDefined();
 
-    expect(() => {
-      React.createElement(CheckoutErrorBoundary, {}, React.createElement(TestComponent));
-    }).not.toThrow();
+    const { container: paymentSkeleton } = render(<PaymentSectionSkeleton />);
+    expect(paymentSkeleton.querySelector('.animate-pulse')).toBeDefined();
   });
 
-  test('Skeleton components can be created', () => {
-    const {
-      CheckoutFormSkeleton,
-      AddressFormSkeleton,
-      PaymentSectionSkeleton,
-    } = require('../CheckoutSkeleton');
-
-    expect(() => {
-      React.createElement(CheckoutFormSkeleton);
-      React.createElement(AddressFormSkeleton);
-      React.createElement(PaymentSectionSkeleton);
-    }).not.toThrow();
+  it('NotificationSystem renders active notifications from store', () => {
+    render(<NotificationSystem />);
+    expect(screen.getByText('Welcome')).toBeDefined();
+    expect(screen.getByText('Notification test message')).toBeDefined();
   });
 
-  test('Notification system can be created', () => {
-    const NotificationSystem = require('../NotificationSystem').default;
+  it('MobileCheckoutLayout renders provided header and body', () => {
+    render(
+      <MobileCheckoutLayout>
+        <div>Mobile Checkout Body</div>
+      </MobileCheckoutLayout>,
+    );
 
-    expect(() => {
-      React.createElement(NotificationSystem);
-    }).not.toThrow();
-  });
-
-  test('Mobile layout can be created', () => {
-    const MobileCheckoutLayout = require('../MobileCheckoutLayout').default;
-
-    expect(() => {
-      React.createElement(MobileCheckoutLayout, {}, React.createElement('div', {}, 'Test'));
-    }).not.toThrow();
+    expect(screen.getByText('Mobile Checkout Body')).toBeDefined();
   });
 });

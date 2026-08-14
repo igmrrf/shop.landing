@@ -1,5 +1,4 @@
 import { createFileRoute, Outlet } from '@tanstack/react-router';
-import NotificationSystem from '@/components/ui/NotificationSystem';
 
 export const Route = createFileRoute('/admin')({
   head: () => ({
@@ -22,7 +21,6 @@ function AdminLayoutComponent() {
       <div className="max-w-7xl mx-auto px-4 py-6">
         <Outlet />
       </div>
-      <NotificationSystem />
     </div>
   );
 }

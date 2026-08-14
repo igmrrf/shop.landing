@@ -34,16 +34,16 @@ interface UseProductsReturn {
 }
 
 export function useProducts(options: UseProductsOptions = {}): UseProductsReturn {
+  const includeMetadata = options.includeMetadata ?? false;
+  const inStockOnly = options.inStockOnly ?? false;
+
   const { data, isLoading, error, refetch, isFetching } = useQuery({
-    queryKey: [
-      'products',
-      { includeMetadata: options.includeMetadata, inStockOnly: options.inStockOnly },
-    ],
+    queryKey: ['products', { includeMetadata, inStockOnly }],
     queryFn: () =>
       fetchProductsServer({
         data: {
-          includeMetadata: options.includeMetadata,
-          inStockOnly: options.inStockOnly,
+          includeMetadata,
+          inStockOnly,
         },
       }),
   });

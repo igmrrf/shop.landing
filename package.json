@@ -10,6 +10,8 @@
     "check": "tsc --noEmit && biome check .",
     "lint": "biome check .",
     "format": "biome format --write .",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "setup-db": "tsx --env-file=.env.local --env-file=.env scripts/setup-database.ts",
     "migrate-demo-data": "tsx --env-file=.env.local --env-file=.env scripts/migrate-demo-data.ts",
     "check-migration": "tsx --env-file=.env.local --env-file=.env scripts/check-migration.ts",
@@ -47,13 +49,17 @@
     "@tailwindcss/vite": "^4.3.3",
     "@tanstack/react-router-devtools": "^1.167.1",
     "@tanstack/router-plugin": "^1.168.30",
+    "@testing-library/react": "^16.3.2",
+    "@testing-library/user-event": "^14.6.4",
     "@types/node": "^26",
     "@types/pg": "^8.21.0",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "drizzle-kit": "^0.31.10",
+    "jsdom": "^30.0.1",
     "tailwindcss": "^4",
     "tsx": "^4.23.12",
-    "typescript": "^7"
+    "typescript": "^7",
+    "vitest": "^4.1.10"
   }
 }

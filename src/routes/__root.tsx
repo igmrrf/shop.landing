@@ -2,6 +2,7 @@ import type { QueryClient } from '@tanstack/react-query';
 import {
   createRootRouteWithContext,
   HeadContent,
+  Link,
   Outlet,
   Scripts,
   ScrollRestoration,
@@ -68,12 +69,12 @@ function RootNotFoundComponent() {
         <p className="text-gray-600 mb-6">
           The page you are looking for does not exist or has been moved.
         </p>
-        <a
-          href="/"
+        <Link
+          to="/"
           className="inline-flex items-center px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary-dark transition-colors"
         >
           Return to Home
-        </a>
+        </Link>
       </div>
     </div>
   );

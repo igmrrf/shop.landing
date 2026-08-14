@@ -1,5 +1,5 @@
 import { useStore } from '@tanstack/react-store';
-import { createContext, type ReactNode, useContext, useEffect, useState } from 'react';
+import { createContext, type ReactNode, useContext, useEffect } from 'react';
 import { useHydrateState, usePersistState } from '@/lib/storage';
 import { globalStore, storeActions } from './tanstack-store';
 import type { GlobalState, GlobalStateAction, GlobalStateContextType } from './types';
@@ -20,7 +20,6 @@ interface GlobalStateProviderProperties {
 }
 
 export function GlobalStateProvider({ children, initialState }: GlobalStateProviderProperties) {
-  const [isHydrated, setIsHydrated] = useState(false);
   const { loadPersistedState } = useHydrateState();
   const state = useStore(globalStore);
 
@@ -45,8 +44,6 @@ export function GlobalStateProvider({ children, initialState }: GlobalStateProvi
           message: 'Unable to restore your previous session. Starting fresh.',
           duration: 5000,
         });
-      } finally {
-        setIsHydrated(true);
       }
     };
 
@@ -163,14 +160,6 @@ export function GlobalStateProvider({ children, initialState }: GlobalStateProvi
     dispatch,
     ...storeActions,
   };
-
-  if (!isHydrated) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
-      </div>
-    );
-  }
 
   return <GlobalStateContext.Provider value={contextValue}>{children}</GlobalStateContext.Provider>;
 }

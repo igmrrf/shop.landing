@@ -20,8 +20,8 @@ export const Route = createFileRoute('/product/$id')({
     }
 
     const allProductsResult = await context.queryClient.ensureQueryData({
-      queryKey: ['products', { includeMetadata: false }],
-      queryFn: () => fetchProductsServer({ data: { includeMetadata: false } }),
+      queryKey: ['products', { includeMetadata: false, inStockOnly: false }],
+      queryFn: () => fetchProductsServer({ data: { includeMetadata: false, inStockOnly: false } }),
     });
 
     const relatedProducts = getRelatedProducts(allProductsResult.products, product, 4);

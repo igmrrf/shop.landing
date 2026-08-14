@@ -1,4 +1,5 @@
 import { createServerFn } from '@tanstack/react-start';
+import { z } from 'zod';
 import {
   createProduct,
   deleteProduct,
@@ -13,14 +14,18 @@ import {
 } from '@/lib/data';
 import type { Product } from '@/lib/types';
 
+const fetchProductsInputSchema = z
+  .object({
+    includeMetadata: z.boolean().optional().default(false),
+    inStockOnly: z.boolean().optional().default(false),
+    category: z.string().optional(),
+    brand: z.string().optional(),
+  })
+  .optional();
+
 export const fetchProductsServer = createServerFn({ method: 'GET' })
-  .validator(
-    (input?: {
-      includeMetadata?: boolean;
-      inStockOnly?: boolean;
-      category?: string;
-      brand?: string;
-    }) => input,
+  .validator((input?: z.input<typeof fetchProductsInputSchema>) =>
+    fetchProductsInputSchema.parse(input ?? {}),
   )
   .handler(async ({ data }) => {
     const products = await getAllProducts();
@@ -66,8 +71,10 @@ export const fetchProductsServer = createServerFn({ method: 'GET' })
     };
   });
 
+const productIdOrSlugSchema = z.string().min(1, 'Product identifier is required');
+
 export const fetchProductByIdServer = createServerFn({ method: 'GET' })
-  .validator((idOrSlug: string) => idOrSlug)
+  .validator((idOrSlug: string) => productIdOrSlugSchema.parse(idOrSlug))
   .handler(async ({ data: idOrSlug }) => {
     let product = await getProductBySlug(idOrSlug);
     if (!product) {
@@ -76,24 +83,49 @@ export const fetchProductByIdServer = createServerFn({ method: 'GET' })
     return product;
   });
 
+const updateProductInputSchema = z.object({
+  id: z.string().min(1),
+  data: z.record(z.string(), z.unknown()),
+});
+
 export const updateProductServer = createServerFn({ method: 'POST' })
-  .validator((payload: { id: string; data: Partial<Omit<Product, 'id'>> }) => payload)
+  .validator((payload: { id: string; data: Partial<Omit<Product, 'id'>> }) =>
+    updateProductInputSchema.parse(payload),
+  )
   .handler(async ({ data }) => {
-    const updated = await updateProduct(data.id, data.data);
+    const updated = await updateProduct(data.id, data.data as Partial<Omit<Product, 'id'>>);
     if (!updated) {
       throw new Error('Product not found or update failed');
     }
     return updated;
   });
 
+const createProductInputSchema = z.object({
+  name: z.string().min(1),
+  brand: z.enum(['Apple', 'Samsung', 'Google', 'LG']),
+  category: z.enum(['mobile', 'desktop', 'monitor']),
+  condition: z.enum(['new', 'used']),
+  price: z.number().positive(),
+  originalPrice: z.number().optional(),
+  images: z.array(z.string()),
+  specifications: z.record(z.string(), z.string()),
+  description: z.string(),
+  inStock: z.boolean(),
+  quantity: z.number().int().nonnegative().optional(),
+});
+
 export const createProductServer = createServerFn({ method: 'POST' })
-  .validator((productData: Omit<Product, 'id' | 'slug'>) => productData)
+  .validator((productData: Omit<Product, 'id' | 'slug'>) =>
+    createProductInputSchema.parse(productData),
+  )
   .handler(async ({ data }) => {
-    return await createProduct(data);
+    return await createProduct(data as Omit<Product, 'id' | 'slug'>);
   });
 
+const deleteProductIdSchema = z.string().min(1);
+
 export const deleteProductServer = createServerFn({ method: 'POST' })
-  .validator((productId: string) => productId)
+  .validator((productId: string) => deleteProductIdSchema.parse(productId))
   .handler(async ({ data: productId }) => {
     return await deleteProduct(productId);
   });

@@ -29,6 +29,9 @@ export function formatPrice(price: number): string {
  * Generate WhatsApp message templates for different contexts
  */
 export function generateWhatsAppMessage(message: WhatsAppMessage): string {
+  if (message.customText) {
+    return message.customText;
+  }
   if (message.messageType === 'cart' && message.cartItems && message.cartItems.length > 0) {
     return generateCartWhatsAppMessage(message.cartItems, message.totalPrice || 0);
   } else if (message.messageType === 'product-specific' && message.productName) {

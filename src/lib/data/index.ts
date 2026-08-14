@@ -27,6 +27,7 @@ export {
 } from '../utils';
 export {
   checkDatabaseConnection,
+  createOrderInDb,
   createProduct,
   deleteProduct,
   getAllProducts,
@@ -34,12 +35,15 @@ export {
   getCategories,
   getConditions,
   getDatabaseStats,
+  getOrderByIdFromDb,
+  getOrdersFromDb,
   getPriceRange,
   getProductById,
   getProductBySlug,
   getProductsByBrand,
   getProductsByCategory,
   getProductsByCondition,
+  updateOrderInDb,
   updateProduct,
 } from './database';
 export {

@@ -33,7 +33,8 @@ export interface WhatsAppMessage {
   productName?: string;
   price?: number;
   condition?: string;
-  messageType: 'general' | 'product-specific' | 'cart';
+  messageType: 'general' | 'product-specific' | 'cart' | 'custom';
+  customText?: string;
   cartItems?: Array<{
     product: Product;
     quantity: number;

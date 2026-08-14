@@ -19,7 +19,8 @@ export function getCacheBustingHeaders(): HeadersInit {
  * Create a cache-busting URL by adding a timestamp parameter
  */
 export function getCacheBustingUrl(url: string): string {
-  const urlObj = new URL(url, window.location.origin);
+  const base = typeof window !== 'undefined' ? window.location.origin : 'http://localhost:3000';
+  const urlObj = new URL(url, base);
   urlObj.searchParams.set('_t', Date.now().toString());
   return urlObj.toString();
 }
@@ -47,10 +48,12 @@ export async function fetchWithCacheBusting(
  * Clear browser cache programmatically (for service workers)
  */
 export async function clearBrowserCache(): Promise<void> {
-  if ('caches' in window) {
+  if (typeof window !== 'undefined' && 'caches' in window) {
     try {
       const cacheNames = await caches.keys();
-      await Promise.all(cacheNames.map((cacheName) => caches.delete(cacheName)));
+      for (const cacheName of cacheNames) {
+        await caches.delete(cacheName);
+      }
       console.log('Browser cache cleared');
     } catch (error) {
       console.warn('Failed to clear browser cache:', error);
@@ -68,25 +71,8 @@ export function forceReload(): void {
 }
 
 /**
- * Invalidate server-side cache via API
+ * Invalidate server-side cache
  */
-export async function invalidateServerCache(paths?: string[], tags?: string[]): Promise<void> {
-  try {
-    const response = await fetch('/api/cache/invalidate', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        ...getCacheBustingHeaders(),
-      },
-      body: JSON.stringify({ paths, tags }),
-    });
-
-    if (!response.ok) {
-      throw new Error(`Failed to invalidate cache: ${response.statusText}`);
-    }
-
-    console.log('Server cache invalidated successfully');
-  } catch (error) {
-    console.warn('Failed to invalidate server cache:', error);
-  }
+export async function invalidateServerCache(_paths?: string[], _tags?: string[]): Promise<void> {
+  // TanStack Start handles server function freshness via TanStack Query invalidation
 }

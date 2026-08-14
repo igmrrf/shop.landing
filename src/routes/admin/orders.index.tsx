@@ -15,7 +15,7 @@ const ordersSearchSchema = z.object({
   status: z.string().optional().catch(''),
   paymentStatus: z.string().optional().catch(''),
   sortBy: z.string().optional().catch('createdAt'),
-  sortOrder: z.string().optional().catch('desc'),
+  sortOrder: z.enum(['asc', 'desc']).optional().catch('desc'),
   dateFrom: z.string().optional().catch(''),
   dateTo: z.string().optional().catch(''),
 });
@@ -56,14 +56,24 @@ function formatDate(dateValue: Date | string) {
 
 function AdminOrdersPage() {
   const searchParams = Route.useSearch();
-  const [filters, setFilters] = useState({
+  const [filters, setFilters] = useState<{
+    search: string;
+    status: string;
+    paymentStatus: string;
+    dateFrom: string;
+    dateTo: string;
+    sortBy: string;
+    sortOrder: 'asc' | 'desc';
+    page: number;
+    limit: number;
+  }>({
     search: searchParams.search ?? '',
     status: searchParams.status ?? '',
     paymentStatus: searchParams.paymentStatus ?? '',
     dateFrom: searchParams.dateFrom ?? '',
     dateTo: searchParams.dateTo ?? '',
     sortBy: searchParams.sortBy ?? 'createdAt',
-    sortOrder: searchParams.sortOrder ?? 'desc',
+    sortOrder: (searchParams.sortOrder === 'asc' ? 'asc' : 'desc') as 'asc' | 'desc',
     page: searchParams.page ?? 1,
     limit: searchParams.limit ?? 10,
   });

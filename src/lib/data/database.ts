@@ -1,7 +1,15 @@
-import { asc, count, desc, eq, max, min, sql, sum } from 'drizzle-orm';
+import { and, asc, count, desc, eq, gte, ilike, lte, max, min, or, sql, sum } from 'drizzle-orm';
 import { db } from '../db';
-import { type NewProductRecord, type ProductRecord, products } from '../db/schema';
-import type { Product } from '../types';
+import {
+  type NewProductRecord,
+  type OrderItemRecord,
+  type OrderRecord,
+  orderItems,
+  orders,
+  type ProductRecord,
+  products,
+} from '../db/schema';
+import type { Order, Product } from '../types';
 import { generateProductSlug } from '../utils';
 
 function isDatabaseConnectionError(error: unknown): boolean {
@@ -417,5 +425,302 @@ export async function getDatabaseStats() {
   } catch (error) {
     console.error('Error fetching database stats:', error);
     throw new Error(getDatabaseErrorMessage(error, 'fetch database statistics'));
+  }
+}
+
+function transformDatabaseOrder(orderRecord: OrderRecord, items: OrderItemRecord[] = []): Order {
+  return {
+    id: orderRecord.id,
+    orderNumber: orderRecord.orderNumber,
+    customerId: orderRecord.customerId ?? undefined,
+    customerEmail: orderRecord.customerEmail,
+    items: items.map((item) => ({
+      id: item.id,
+      productId: item.productId,
+      product: item.productSnapshot,
+      quantity: item.quantity,
+      unitPrice: item.unitPrice,
+      totalPrice: item.totalPrice,
+    })),
+    subtotal: orderRecord.subtotal,
+    tax: orderRecord.tax,
+    shipping: orderRecord.shipping,
+    total: orderRecord.total,
+    currency: orderRecord.currency,
+    status: orderRecord.status,
+    paymentStatus: orderRecord.paymentStatus,
+    paymentReference: orderRecord.paymentReference ?? undefined,
+    shippingAddress: orderRecord.shippingAddress,
+    billingAddress: orderRecord.billingAddress ?? undefined,
+    notes: orderRecord.notes ?? undefined,
+    createdAt: orderRecord.createdAt,
+    updatedAt: orderRecord.updatedAt,
+  };
+}
+
+export async function createOrderInDb(
+  orderData: Omit<Order, 'id' | 'createdAt' | 'updatedAt'>,
+): Promise<Order> {
+  try {
+    const [insertedOrder] = await db
+      .insert(orders)
+      .values({
+        orderNumber: orderData.orderNumber,
+        customerId: orderData.customerId,
+        customerEmail: orderData.customerEmail,
+        subtotal: orderData.subtotal,
+        tax: orderData.tax,
+        shipping: orderData.shipping,
+        total: orderData.total,
+        currency: orderData.currency,
+        status: orderData.status,
+        paymentStatus: orderData.paymentStatus,
+        paymentReference: orderData.paymentReference,
+        shippingAddress: orderData.shippingAddress,
+        billingAddress: orderData.billingAddress,
+        notes: orderData.notes,
+      })
+      .returning();
+
+    if (!insertedOrder) {
+      throw new Error('Failed to create order record');
+    }
+
+    let insertedItems: OrderItemRecord[] = [];
+    if (orderData.items.length > 0) {
+      insertedItems = await db
+        .insert(orderItems)
+        .values(
+          orderData.items.map((item) => ({
+            orderId: insertedOrder.id,
+            productId: item.productId,
+            productSnapshot: item.product,
+            quantity: item.quantity,
+            unitPrice: item.unitPrice,
+            totalPrice: item.totalPrice,
+          })),
+        )
+        .returning();
+    }
+
+    return transformDatabaseOrder(insertedOrder, insertedItems);
+  } catch (error) {
+    console.error('Error creating order in database:', error);
+    throw new Error(getDatabaseErrorMessage(error, 'create order'));
+  }
+}
+
+export async function getOrderByIdFromDb(identifier: string): Promise<Order | null> {
+  try {
+    const [orderRecord] = await db
+      .select()
+      .from(orders)
+      .where(
+        or(
+          eq(orders.id, identifier),
+          eq(orders.orderNumber, identifier),
+          eq(orders.paymentReference, identifier),
+        ),
+      )
+      .limit(1);
+
+    if (!orderRecord) {
+      return null;
+    }
+
+    const items = await db.select().from(orderItems).where(eq(orderItems.orderId, orderRecord.id));
+
+    return transformDatabaseOrder(orderRecord, items);
+  } catch (error) {
+    console.error('Error fetching order from database:', error);
+    throw new Error(getDatabaseErrorMessage(error, 'fetch order'));
+  }
+}
+
+export interface GetOrdersOptions {
+  page?: number;
+  limit?: number;
+  search?: string;
+  status?: string;
+  paymentStatus?: string;
+  sortBy?: string;
+  sortOrder?: string;
+  dateFrom?: string | null;
+  dateTo?: string | null;
+}
+
+export async function getOrdersFromDb(options: GetOrdersOptions = {}) {
+  try {
+    const page = options.page ?? 1;
+    const limit = options.limit ?? 10;
+    const search = options.search?.trim();
+    const status = options.status?.trim();
+    const paymentStatus = options.paymentStatus?.trim();
+    const sortBy = options.sortBy ?? 'createdAt';
+    const sortOrder = options.sortOrder ?? 'desc';
+
+    const conditions = [];
+
+    if (search) {
+      conditions.push(
+        or(ilike(orders.orderNumber, `%${search}%`), ilike(orders.customerEmail, `%${search}%`)),
+      );
+    }
+
+    if (status && status !== 'all') {
+      conditions.push(eq(orders.status, status as Order['status']));
+    }
+
+    if (paymentStatus && paymentStatus !== 'all') {
+      conditions.push(eq(orders.paymentStatus, paymentStatus as Order['paymentStatus']));
+    }
+
+    if (options.dateFrom) {
+      conditions.push(gte(orders.createdAt, new Date(options.dateFrom)));
+    }
+
+    if (options.dateTo) {
+      const toDate = new Date(options.dateTo);
+      toDate.setHours(23, 59, 59, 999);
+      conditions.push(lte(orders.createdAt, toDate));
+    }
+
+    const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
+
+    const [totalCountResult] = await db.select({ total: count() }).from(orders).where(whereClause);
+
+    const totalOrders = Number(totalCountResult?.total ?? 0);
+    const totalPages = Math.ceil(totalOrders / limit);
+    const offset = (page - 1) * limit;
+
+    const orderColumn =
+      sortBy === 'total'
+        ? orders.total
+        : sortBy === 'orderNumber'
+          ? orders.orderNumber
+          : orders.createdAt;
+
+    const orderDirection = sortOrder === 'asc' ? asc(orderColumn) : desc(orderColumn);
+
+    const orderRecords = await db
+      .select()
+      .from(orders)
+      .where(whereClause)
+      .orderBy(orderDirection)
+      .limit(limit)
+      .offset(offset);
+
+    const fullOrders: Order[] = [];
+    for (const record of orderRecords) {
+      const items = await db.select().from(orderItems).where(eq(orderItems.orderId, record.id));
+      fullOrders.push(transformDatabaseOrder(record, items));
+    }
+
+    const [summaryTotal] = await db.select({ totalRevenue: sum(orders.total) }).from(orders);
+    const [pendingCount] = await db
+      .select({ total: count() })
+      .from(orders)
+      .where(eq(orders.status, 'pending'));
+    const [processingCount] = await db
+      .select({ total: count() })
+      .from(orders)
+      .where(eq(orders.status, 'processing'));
+    const [shippedCount] = await db
+      .select({ total: count() })
+      .from(orders)
+      .where(eq(orders.status, 'shipped'));
+    const [deliveredCount] = await db
+      .select({ total: count() })
+      .from(orders)
+      .where(eq(orders.status, 'delivered'));
+    const [cancelledCount] = await db
+      .select({ total: count() })
+      .from(orders)
+      .where(eq(orders.status, 'cancelled'));
+
+    const [paidCount] = await db
+      .select({ total: count() })
+      .from(orders)
+      .where(eq(orders.paymentStatus, 'paid'));
+    const [failedCount] = await db
+      .select({ total: count() })
+      .from(orders)
+      .where(eq(orders.paymentStatus, 'failed'));
+    const [refundedCount] = await db
+      .select({ total: count() })
+      .from(orders)
+      .where(eq(orders.paymentStatus, 'refunded'));
+
+    return {
+      success: true,
+      orders: fullOrders,
+      pagination: {
+        currentPage: page,
+        totalPages,
+        totalOrders,
+        limit,
+        hasNextPage: page < totalPages,
+        hasPrevPage: page > 1,
+      },
+      summary: {
+        totalOrders,
+        totalRevenue: Number(summaryTotal?.totalRevenue ?? 0),
+        statusCounts: {
+          pending: Number(pendingCount?.total ?? 0),
+          processing: Number(processingCount?.total ?? 0),
+          shipped: Number(shippedCount?.total ?? 0),
+          delivered: Number(deliveredCount?.total ?? 0),
+          cancelled: Number(cancelledCount?.total ?? 0),
+        },
+        paymentStatusCounts: {
+          pending: Number(pendingCount?.total ?? 0),
+          paid: Number(paidCount?.total ?? 0),
+          failed: Number(failedCount?.total ?? 0),
+          refunded: Number(refundedCount?.total ?? 0),
+        },
+      },
+      filters: {
+        search: search ?? '',
+        status: status ?? '',
+        paymentStatus: paymentStatus ?? '',
+        dateFrom: options.dateFrom ?? null,
+        dateTo: options.dateTo ?? null,
+        sortBy,
+        sortOrder,
+      },
+    };
+  } catch (error) {
+    console.error('Error fetching orders list from database:', error);
+    throw new Error(getDatabaseErrorMessage(error, 'fetch orders list'));
+  }
+}
+
+export async function updateOrderInDb(
+  identifier: string,
+  updates: Record<string, unknown>,
+): Promise<Order | null> {
+  try {
+    const [updatedRecord] = await db
+      .update(orders)
+      .set({
+        ...(updates as any),
+        updatedAt: new Date(),
+      })
+      .where(or(eq(orders.id, identifier), eq(orders.orderNumber, identifier)))
+      .returning();
+
+    if (!updatedRecord) {
+      return null;
+    }
+
+    const items = await db
+      .select()
+      .from(orderItems)
+      .where(eq(orderItems.orderId, updatedRecord.id));
+
+    return transformDatabaseOrder(updatedRecord, items);
+  } catch (error) {
+    console.error('Error updating order in database:', error);
+    throw new Error(getDatabaseErrorMessage(error, 'update order'));
   }
 }
