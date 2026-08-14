@@ -1,6 +1,6 @@
 'use client';
 
-import React, { Component, ErrorInfo, ReactNode } from 'react';
+import { Component, type ErrorInfo, type ReactNode } from 'react';
 
 interface Props {
   children: ReactNode;
@@ -20,24 +20,24 @@ class StateErrorBoundary extends Component<Props, State> {
 
   constructor(props: Props) {
     super(props);
-    this.state = { 
+    this.state = {
       hasError: false,
-      retryCount: 0
+      retryCount: 0,
     };
   }
 
   static getDerivedStateFromError(error: Error): Partial<State> {
     const errorId = `state-error-${Date.now()}`;
-    return { 
-      hasError: true, 
+    return {
+      hasError: true,
       error,
-      errorId
+      errorId,
     };
   }
 
-  componentDidCatch(error: Error, errorInfo: ErrorInfo) {
+  override componentDidCatch(error: Error, errorInfo: ErrorInfo) {
     console.error('StateErrorBoundary caught an error:', error, errorInfo);
-    
+
     // Log state management error details
     console.error('State error details:', {
       errorId: this.state.errorId,
@@ -59,23 +59,19 @@ class StateErrorBoundary extends Component<Props, State> {
 
   private handleStorageError = (error: Error) => {
     console.warn('Storage error detected, attempting recovery:', error.message);
-    
+
     try {
       // Clear potentially corrupted storage data
-      const keysToRemove = [
-        'hikari-cart',
-        'hikari-user-preferences',
-        'hikari-ui-state'
-      ];
-      
-      keysToRemove.forEach(key => {
+      const keysToRemove = ['hikari-cart', 'hikari-user-preferences', 'hikari-ui-state'];
+
+      keysToRemove.forEach((key) => {
         try {
           localStorage.removeItem(key);
         } catch (e) {
           console.warn(`Failed to remove ${key}:`, e);
         }
       });
-      
+
       console.log('Storage cleared, attempting recovery');
     } catch (clearError) {
       console.error('Failed to clear storage:', clearError);
@@ -84,11 +80,11 @@ class StateErrorBoundary extends Component<Props, State> {
 
   private handleRetry = () => {
     if (this.state.retryCount < this.maxRetries) {
-      this.setState(prevState => ({ 
-        hasError: false, 
-        error: undefined, 
+      this.setState((prevState) => ({
+        hasError: false,
+        error: undefined,
         errorId: undefined,
-        retryCount: prevState.retryCount + 1
+        retryCount: prevState.retryCount + 1,
       }));
     } else {
       // Max retries reached, reload the page
@@ -101,7 +97,7 @@ class StateErrorBoundary extends Component<Props, State> {
       // Clear all application storage
       localStorage.clear();
       sessionStorage.clear();
-      
+
       // Reload the page
       window.location.reload();
     } catch (error) {
@@ -111,7 +107,7 @@ class StateErrorBoundary extends Component<Props, State> {
     }
   };
 
-  render() {
+  override render() {
     if (this.state.hasError) {
       // Use custom fallback if provided
       if (this.props.fallbackComponent) {
@@ -138,16 +134,15 @@ class StateErrorBoundary extends Component<Props, State> {
                 />
               </svg>
             </div>
-            
+
             <h2 className="text-xl font-semibold text-gray-900 text-center mb-2">
               Application Error
             </h2>
-            
+
             <p className="text-gray-600 text-center mb-6">
-              {canRetry 
+              {canRetry
                 ? 'We encountered an unexpected error. This might be a temporary issue.'
-                : 'Multiple errors occurred. The application needs to be reset.'
-              }
+                : 'Multiple errors occurred. The application needs to be reset.'}
             </p>
 
             <div className="space-y-3">
@@ -159,7 +154,7 @@ class StateErrorBoundary extends Component<Props, State> {
                   >
                     Try Again ({this.maxRetries - this.state.retryCount} attempts left)
                   </button>
-                  
+
                   <button
                     onClick={this.handleReset}
                     className="w-full px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
@@ -179,10 +174,16 @@ class StateErrorBoundary extends Component<Props, State> {
 
             {this.state.errorId && (
               <div className="mt-4 p-3 bg-gray-50 rounded text-xs text-gray-600">
-                <p><strong>Error ID:</strong> {this.state.errorId}</p>
-                <p><strong>Retry Count:</strong> {this.state.retryCount}</p>
+                <p>
+                  <strong>Error ID:</strong> {this.state.errorId}
+                </p>
+                <p>
+                  <strong>Retry Count:</strong> {this.state.retryCount}
+                </p>
                 {this.state.error && (
-                  <p><strong>Error:</strong> {this.state.error.message}</p>
+                  <p>
+                    <strong>Error:</strong> {this.state.error.message}
+                  </p>
                 )}
               </div>
             )}

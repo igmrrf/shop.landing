@@ -1,4 +1,4 @@
-import type { Product, WhatsAppMessage } from "./types";
+import type { Product, WhatsAppMessage } from './types';
 
 /**
  * Simple utility function to merge class names
@@ -45,17 +45,14 @@ export function generateWhatsAppMessage(message: WhatsAppMessage): string {
     messageText += '. Is it still available?';
     return messageText;
   } else {
-    return 'Hi! I\'d like to know more about your products. Can you help me?';
+    return "Hi! I'd like to know more about your products. Can you help me?";
   }
 }
 
 /**
  * Generate WhatsApp URL with pre-filled message
  */
-export function generateWhatsAppUrl(
-  phoneNumber: string,
-  message: WhatsAppMessage
-): string {
+export function generateWhatsAppUrl(phoneNumber: string, message: WhatsAppMessage): string {
   try {
     // Validate phone number format (basic validation)
     const cleanPhoneNumber = phoneNumber.replace(/\D/g, '');
@@ -83,7 +80,7 @@ export function createProductWhatsAppMessage(product: Product): WhatsAppMessage 
     productName: product.name,
     price: product.price,
     condition: product.condition,
-    messageType: 'product-specific'
+    messageType: 'product-specific',
   };
 }
 
@@ -92,22 +89,26 @@ export function createProductWhatsAppMessage(product: Product): WhatsAppMessage 
  */
 export function createGeneralWhatsAppMessage(): WhatsAppMessage {
   return {
-    messageType: 'general'
+    messageType: 'general',
   };
 }
 
 /**
  * Create WhatsApp message for cart inquiry
  */
-export function createCartWhatsAppMessage(cartItems: Array<{
-  product: Product;
-  quantity: number;
-}>, totalPrice: number, totalItems: number): WhatsAppMessage {
+export function createCartWhatsAppMessage(
+  cartItems: Array<{
+    product: Product;
+    quantity: number;
+  }>,
+  totalPrice: number,
+  totalItems: number,
+): WhatsAppMessage {
   return {
     messageType: 'cart',
     cartItems,
     totalPrice,
-    totalItems
+    totalItems,
   };
 }
 
@@ -117,14 +118,14 @@ export function createCartWhatsAppMessage(cartItems: Array<{
 export function openWhatsApp(
   phoneNumber: string,
   message: WhatsAppMessage,
-  fallbackCallback?: (phoneNumber: string) => void
+  fallbackCallback?: (phoneNumber: string) => void,
 ): void {
   try {
     const whatsappURL = generateWhatsAppUrl(phoneNumber, message);
 
     // Check if WhatsApp is available (basic check)
     const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
-      navigator.userAgent
+      navigator.userAgent,
     );
 
     if (isMobile) {
@@ -148,11 +149,14 @@ export function openWhatsApp(
     } else {
       // Default fallback: copy phone number to clipboard or show alert
       if (navigator.clipboard) {
-        navigator.clipboard.writeText(phoneNumber).then(() => {
-          alert(`WhatsApp failed to open. Phone number ${phoneNumber} copied to clipboard.`);
-        }).catch(() => {
-          alert(`Please contact us at: ${phoneNumber}`);
-        });
+        navigator.clipboard
+          .writeText(phoneNumber)
+          .then(() => {
+            alert(`WhatsApp failed to open. Phone number ${phoneNumber} copied to clipboard.`);
+          })
+          .catch(() => {
+            alert(`Please contact us at: ${phoneNumber}`);
+          });
       } else {
         alert(`Please contact us at: ${phoneNumber}`);
       }
@@ -171,7 +175,7 @@ export function filterProducts(
     categories?: string[];
     conditions?: string[];
     priceRange?: [number, number];
-  }
+  },
 ): Product[] {
   return products.filter((product) => {
     // Text search
@@ -181,8 +185,8 @@ export function filterProducts(
         product.name.toLowerCase().includes(searchTerm) ||
         product.brand.toLowerCase().includes(searchTerm) ||
         product.description.toLowerCase().includes(searchTerm) ||
-        Object.values(product.specifications).some(spec =>
-          spec.toLowerCase().includes(searchTerm)
+        Object.values(product.specifications).some((spec) =>
+          spec.toLowerCase().includes(searchTerm),
         );
 
       if (!matchesSearch) return false;
@@ -218,7 +222,7 @@ export function filterProducts(
  */
 export function sortProducts(
   products: Product[],
-  sortBy: 'price-asc' | 'price-desc' | 'name' | 'newest'
+  sortBy: 'price-asc' | 'price-desc' | 'name' | 'newest',
 ): Product[] {
   const sorted = [...products];
 
@@ -242,7 +246,7 @@ export function sortProducts(
  */
 export function debounce<T extends (...args: any[]) => any>(
   func: T,
-  wait: number
+  wait: number,
 ): (...args: Parameters<T>) => void {
   let timeout: NodeJS.Timeout;
 
@@ -256,23 +260,20 @@ export function debounce<T extends (...args: any[]) => any>(
  * Get unique values from array of products for filter options
  */
 export function getFilterOptions(products: Product[]) {
-  const brands = [...new Set(products.map(p => p.brand))];
-  const categories = [...new Set(products.map(p => p.category))];
-  const conditions = [...new Set(products.map(p => p.condition))];
+  const brands = [...new Set(products.map((p) => p.brand))];
+  const categories = [...new Set(products.map((p) => p.category))];
+  const conditions = [...new Set(products.map((p) => p.condition))];
 
-  const prices = products.map(p => p.price);
-  const priceRange: [number, number] = [
-    Math.min(...prices),
-    Math.max(...prices)
-  ];
+  const prices = products.map((p) => p.price);
+  const priceRange: [number, number] = [Math.min(...prices), Math.max(...prices)];
 
   return {
     brands,
     categories,
     conditions,
-    priceRange
+    priceRange,
   };
-}/**
+} /**
 
  * Calculate discount percentage for used products
  */
@@ -344,7 +345,7 @@ export function generateSlugFromId(id: string): string {
 export function generateProductSlug(
   name: string,
   brand: string,
-  specifications: Record<string, string>
+  specifications: Record<string, string>,
 ): string;
 
 /**
@@ -355,7 +356,7 @@ export function generateProductSlug(product: Product): string;
 export function generateProductSlug(
   nameOrProduct: string | Product,
   brand?: string,
-  specifications?: Record<string, string>
+  specifications?: Record<string, string>,
 ): string {
   // Handle Product object overload
   if (typeof nameOrProduct === 'object') {
@@ -411,7 +412,7 @@ export function getFeaturedProducts(products: Product[], count: number = 4): Pro
   // For now, return newest products or highest rated
   // This can be enhanced with actual featured product logic
   return products
-    .filter(p => p.inStock)
+    .filter((p) => p.inStock)
     .sort((a, b) => b.price - a.price) // Sort by price desc as a simple featured logic
     .slice(0, count);
 }
@@ -421,24 +422,24 @@ export function getFeaturedProducts(products: Product[], count: number = 4): Pro
  */
 export function searchProductsWithHighlight(
   products: Product[],
-  query: string
+  query: string,
 ): Array<Product & { highlightedName?: string; highlightedDescription?: string }> {
   if (!query) return products;
 
   const searchTerm = query.toLowerCase();
 
   return products
-    .filter(product => {
+    .filter((product) => {
       return (
         product.name.toLowerCase().includes(searchTerm) ||
         product.brand.toLowerCase().includes(searchTerm) ||
         product.description.toLowerCase().includes(searchTerm) ||
-        Object.values(product.specifications).some(spec =>
-          spec.toLowerCase().includes(searchTerm)
+        Object.values(product.specifications).some((spec) =>
+          spec.toLowerCase().includes(searchTerm),
         )
       );
     })
-    .map(product => {
+    .map((product) => {
       const highlightText = (text: string) => {
         const regex = new RegExp(`(${query})`, 'gi');
         return text.replace(regex, '<mark>$1</mark>');
@@ -451,7 +452,7 @@ export function searchProductsWithHighlight(
           : product.name,
         highlightedDescription: product.description.toLowerCase().includes(searchTerm)
           ? highlightText(product.description)
-          : product.description
+          : product.description,
       };
     });
 }
@@ -462,13 +463,14 @@ export function searchProductsWithHighlight(
 export function getRelatedProducts(
   products: Product[],
   currentProduct: Product,
-  count: number = 4
+  count: number = 4,
 ): Product[] {
   return products
-    .filter(p =>
-      p.id !== currentProduct.id &&
-      p.inStock &&
-      (p.brand === currentProduct.brand || p.category === currentProduct.category)
+    .filter(
+      (p) =>
+        p.id !== currentProduct.id &&
+        p.inStock &&
+        (p.brand === currentProduct.brand || p.category === currentProduct.category),
     )
     .sort((a, b) => {
       // Prioritize same brand, then same category
@@ -486,12 +488,15 @@ export function getRelatedProducts(
 /**
  * Validate if a product can be added to cart
  */
-export function validateCartItem(product: Product, quantity: number = 1): {
+export function validateCartItem(
+  product: Product,
+  quantity: number = 1,
+): {
   isValid: boolean;
   error?: string;
 } {
   // Check if product exists
-  if (!product || !product.id) {
+  if (!product?.id) {
     return { isValid: false, error: 'Product not found' };
   }
 
@@ -527,7 +532,7 @@ export function checkProductAvailability(product: Product): {
   if (!product.inStock) {
     return {
       isAvailable: false,
-      message: 'This product is no longer in stock'
+      message: 'This product is no longer in stock',
     };
   }
 
@@ -537,7 +542,10 @@ export function checkProductAvailability(product: Product): {
 /**
  * Validate cart total and limits
  */
-export function validateCartLimits(totalItems: number, totalPrice: number): {
+export function validateCartLimits(
+  totalItems: number,
+  totalPrice: number,
+): {
   isValid: boolean;
   warnings: string[];
 } {
@@ -555,7 +563,7 @@ export function validateCartLimits(totalItems: number, totalPrice: number): {
 
   return {
     isValid: warnings.length === 0,
-    warnings
+    warnings,
   };
 }
 
@@ -577,15 +585,18 @@ export function formatCartSummary(totalItems: number, totalPrice: number): strin
 /**
  * Generate cart message for WhatsApp
  */
-export function generateCartWhatsAppMessage(cartItems: Array<{
-  product: Product;
-  quantity: number;
-}>, totalPrice: number): string {
+export function generateCartWhatsAppMessage(
+  cartItems: Array<{
+    product: Product;
+    quantity: number;
+  }>,
+  totalPrice: number,
+): string {
   if (cartItems.length === 0) {
-    return 'Hi! I\'d like to know more about your products. Can you help me?';
+    return "Hi! I'd like to know more about your products. Can you help me?";
   }
 
-  let message = 'Hi! I\'m interested in purchasing the following items from Hikari:\n\n';
+  let message = "Hi! I'm interested in purchasing the following items from Hikari:\n\n";
   message += '📱 *ORDER DETAILS*\n';
   message += '━━━━━━━━━━━━━━━━━━━━\n\n';
 
@@ -613,14 +624,16 @@ export function generateCartWhatsAppMessage(cartItems: Array<{
  * Check if cart has any out-of-stock items
  */
 export function hasOutOfStockItems(cartItems: Array<{ product: Product }>): boolean {
-  return cartItems.some(item => !item.product.inStock);
+  return cartItems.some((item) => !item.product.inStock);
 }
 
 /**
  * Get out-of-stock items from cart
  */
-export function getOutOfStockItems(cartItems: Array<{ product: Product }>): Array<{ product: Product }> {
-  return cartItems.filter(item => !item.product.inStock);
+export function getOutOfStockItems(
+  cartItems: Array<{ product: Product }>,
+): Array<{ product: Product }> {
+  return cartItems.filter((item) => !item.product.inStock);
 }
 
 /**
@@ -628,7 +641,7 @@ export function getOutOfStockItems(cartItems: Array<{ product: Product }>): Arra
  */
 export function calculateCartStatistics(cartItems: Array<{ product: Product; quantity: number }>) {
   const totalItems = cartItems.reduce((sum, item) => sum + item.quantity, 0);
-  const totalPrice = cartItems.reduce((sum, item) => sum + (item.product.price * item.quantity), 0);
+  const totalPrice = cartItems.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
   const uniqueProducts = cartItems.length;
   const averageItemPrice = totalItems > 0 ? totalPrice / totalItems : 0;
 
@@ -637,6 +650,6 @@ export function calculateCartStatistics(cartItems: Array<{ product: Product; qua
     totalPrice,
     uniqueProducts,
     averageItemPrice,
-    isEmpty: cartItems.length === 0
+    isEmpty: cartItems.length === 0,
   };
 }

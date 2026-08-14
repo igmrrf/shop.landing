@@ -1,35 +1,31 @@
-"use client";
+'use client';
 
-import { cn } from "@/lib/utils";
+import { cn } from '@/lib/utils';
 
 interface SkeletonProps {
   className?: string;
-  variant?: "default" | "shimmer" | "pulse";
+  variant?: 'default' | 'shimmer' | 'pulse';
   children?: React.ReactNode;
   style?: React.CSSProperties;
 }
 
 export function Skeleton({
   className,
-  variant = "default",
+  variant = 'default',
   children,
   style,
   ...props
 }: SkeletonProps) {
-  const baseClasses = "bg-primary/10 rounded";
+  const baseClasses = 'bg-primary/10 rounded';
 
   const variantClasses = {
-    default: "animate-pulse",
-    shimmer: "animate-shimmer",
-    pulse: "animate-pulse-scale",
+    default: 'animate-pulse',
+    shimmer: 'animate-shimmer',
+    pulse: 'animate-pulse-scale',
   };
 
   return (
-    <div
-      className={cn(baseClasses, variantClasses[variant], className)}
-      style={style}
-      {...props}
-    >
+    <div className={cn(baseClasses, variantClasses[variant], className)} style={style} {...props}>
       {children}
     </div>
   );
@@ -63,7 +59,7 @@ export function ProductDetailSkeleton() {
         <div className="space-y-4">
           {/* Main Image */}
           <Skeleton className="aspect-square rounded-xl shadow-lg" variant="shimmer" />
-          
+
           {/* Thumbnail Images */}
           <div className="space-y-3">
             <Skeleton className="h-4 w-20" /> {/* "X Photos" text */}
@@ -76,7 +72,6 @@ export function ProductDetailSkeleton() {
                 />
               ))}
             </div>
-            
             {/* Mobile dots */}
             <div className="flex justify-center gap-3 sm:hidden">
               {Array.from({ length: 4 }).map((_, index) => (
@@ -96,14 +91,12 @@ export function ProductDetailSkeleton() {
               <Skeleton className="h-4 w-20" /> {/* Category */}
             </div>
             <Skeleton className="h-8 sm:h-10 lg:h-12 w-full mb-4 lg:mb-6" /> {/* Product name */}
-            
             {/* Price */}
             <div className="flex items-center gap-3 mb-4 lg:mb-6">
               <Skeleton className="h-8 sm:h-10 lg:h-12 w-32" /> {/* Price */}
               <Skeleton className="h-6 w-20" /> {/* Original price */}
               <Skeleton className="h-6 w-16 rounded-full" /> {/* Discount badge */}
             </div>
-            
             {/* Stock status */}
             <div className="mb-6">
               <Skeleton className="h-5 w-20" />
@@ -126,7 +119,10 @@ export function ProductDetailSkeleton() {
             <div className="bg-gray-50 rounded-lg p-4 lg:p-6">
               <div className="space-y-3 lg:space-y-4">
                 {Array.from({ length: 5 }).map((_, index) => (
-                  <div key={index} className="flex flex-col sm:flex-row sm:justify-between py-2 lg:py-3 border-b border-gray-200 last:border-b-0">
+                  <div
+                    key={index}
+                    className="flex flex-col sm:flex-row sm:justify-between py-2 lg:py-3 border-b border-gray-200 last:border-b-0"
+                  >
                     <Skeleton className="h-4 lg:h-5 w-24 mb-1 sm:mb-0" /> {/* Spec key */}
                     <Skeleton className="h-4 lg:h-5 w-32" /> {/* Spec value */}
                   </div>
@@ -139,10 +135,10 @@ export function ProductDetailSkeleton() {
           <div className="pt-6 border-t border-gray-200 space-y-4">
             {/* Add to Cart Button */}
             <Skeleton className="h-12 w-full rounded-lg" />
-            
+
             {/* WhatsApp Button */}
             <Skeleton className="h-12 w-full rounded-lg" />
-            
+
             {/* Help text */}
             <Skeleton className="h-3 w-48 mx-auto" />
           </div>
@@ -154,7 +150,10 @@ export function ProductDetailSkeleton() {
         <Skeleton className="h-8 lg:h-9 w-48 mb-6 lg:mb-8" /> {/* "Related Products" title */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-4 sm:gap-6 lg:gap-8">
           {Array.from({ length: 4 }).map((_, index) => (
-            <div key={index} className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+            <div
+              key={index}
+              className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden"
+            >
               <Skeleton className="aspect-square" variant="shimmer" />
               <div className="p-4 space-y-2">
                 <Skeleton className="h-3 w-16" /> {/* Brand */}
@@ -261,30 +260,23 @@ interface LoadingButtonProps {
 
 export function LoadingButton({
   isLoading = false,
-  loadingText = "Loading...",
+  loadingText = 'Loading...',
   children,
-  className = "",
+  className = '',
   disabled = false,
   onClick,
   ...props
 }: LoadingButtonProps) {
   return (
     <button
-      className={cn(
-        "disabled:opacity-50 disabled:cursor-not-allowed",
-        className,
-      )}
+      className={cn('disabled:opacity-50 disabled:cursor-not-allowed', className)}
       disabled={disabled || isLoading}
       onClick={onClick}
       {...props}
     >
       {isLoading ? (
         <div className="flex items-center justify-center gap-2">
-          <svg
-            className="animate-spin h-4 w-4 text-current"
-            fill="none"
-            viewBox="0 0 24 24"
-          >
+          <svg className="animate-spin h-4 w-4 text-current" fill="none" viewBox="0 0 24 24">
             <circle
               className="opacity-25"
               cx="12"
@@ -316,12 +308,7 @@ interface EmptyStateProps {
   icon?: React.ReactNode;
 }
 
-export function EmptyState({
-  title,
-  description,
-  action,
-  icon,
-}: EmptyStateProps) {
+export function EmptyState({ title, description, action, icon }: EmptyStateProps) {
   return (
     <div className="flex flex-col items-center justify-center min-h-[400px] p-8 text-center">
       <div className="mb-6">
@@ -347,4 +334,3 @@ export function EmptyState({
     </div>
   );
 }
-

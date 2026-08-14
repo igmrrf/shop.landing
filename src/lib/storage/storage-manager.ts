@@ -1,7 +1,7 @@
-import { StorageAdapter, StorageError, STORAGE_KEYS } from './types';
+import type { GlobalState } from '../store/types';
 import { IndexedDBAdapter } from './indexeddb-adapter';
 import { LocalStorageAdapter } from './localstorage-adapter';
-import { GlobalState } from '../store/types';
+import { STORAGE_KEYS, type StorageAdapter, StorageError } from './types';
 
 /**
  * Storage manager that handles persistence with fallback strategy
@@ -91,7 +91,7 @@ export class StorageManager {
       ]);
     } catch (error) {
       console.error('Failed to save state:', error);
-      
+
       // If it's a quota error, try to handle it
       if (error instanceof StorageError && error.code === 'QUOTA_EXCEEDED') {
         await this.handleQuotaExceeded();
@@ -150,12 +150,12 @@ export class StorageManager {
       return loadedState;
     } catch (error) {
       console.error('Failed to load state:', error);
-      
+
       if (error instanceof StorageError && error.code === 'CORRUPTED') {
         // Clear corrupted data
         await this.clearState();
       }
-      
+
       // Return empty state on error
       return {};
     }
@@ -269,19 +269,19 @@ export class StorageManager {
    */
   async getStorageType(): Promise<'indexeddb' | 'localstorage' | 'memory'> {
     const adapter = await this.getAdapter();
-    
+
     if (!adapter) {
       return 'memory';
     }
-    
+
     if (adapter instanceof IndexedDBAdapter) {
       return 'indexeddb';
     }
-    
+
     if (adapter instanceof LocalStorageAdapter) {
       return 'localstorage';
     }
-    
+
     return 'memory';
   }
 }

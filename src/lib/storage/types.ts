@@ -53,14 +53,14 @@ export class StorageError extends Error {
   constructor(
     message: string,
     public code: StorageErrorCode,
-    public originalError?: Error
+    public originalError?: Error,
   ) {
     super(message);
     this.name = 'StorageError';
   }
 }
 
-export type StorageErrorCode = 
+export type StorageErrorCode =
   | 'QUOTA_EXCEEDED'
   | 'UNAVAILABLE'
   | 'CORRUPTED'
@@ -84,4 +84,4 @@ export const STORAGE_KEYS = {
   GLOBAL_STATE: 'hikari-global-state',
 } as const;
 
-export type StorageKey = typeof STORAGE_KEYS[keyof typeof STORAGE_KEYS];
+export type StorageKey = (typeof STORAGE_KEYS)[keyof typeof STORAGE_KEYS];

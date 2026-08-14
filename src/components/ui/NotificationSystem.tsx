@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useGlobalState } from '@/lib/store/context';
 
 interface NotificationProps {
@@ -12,9 +12,23 @@ interface NotificationProps {
   onClose: (id: string) => void;
 }
 
-function NotificationItem({ id, type, title, message, duration = 5000, onClose }: NotificationProps) {
+function NotificationItem({
+  id,
+  type,
+  title,
+  message,
+  duration = 5000,
+  onClose,
+}: NotificationProps) {
   const [isVisible, setIsVisible] = useState(false);
   const [isExiting, setIsExiting] = useState(false);
+
+  const handleClose = useCallback(() => {
+    setIsExiting(true);
+    setTimeout(() => {
+      onClose(id);
+    }, 300);
+  }, [id, onClose]);
 
   useEffect(() => {
     // Animate in
@@ -23,45 +37,75 @@ function NotificationItem({ id, type, title, message, duration = 5000, onClose }
   }, []);
 
   useEffect(() => {
-    if (duration > 0) {
-      const timer = setTimeout(() => {
-        handleClose();
-      }, duration);
-      return () => clearTimeout(timer);
+    if (duration <= 0) {
+      return undefined;
     }
-  }, [duration]);
 
-  const handleClose = () => {
-    setIsExiting(true);
-    setTimeout(() => {
-      onClose(id);
-    }, 300);
-  };
+    const timer = setTimeout(() => {
+      handleClose();
+    }, duration);
+    return () => clearTimeout(timer);
+  }, [duration, handleClose]);
 
   const getIcon = () => {
     switch (type) {
       case 'success':
         return (
-          <svg className="w-5 h-5 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg
+            className="w-5 h-5 text-green-400"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
           </svg>
         );
       case 'error':
         return (
-          <svg className="w-5 h-5 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+          <svg
+            className="w-5 h-5 text-red-400"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M6 18L18 6M6 6l12 12"
+            />
           </svg>
         );
       case 'warning':
         return (
-          <svg className="w-5 h-5 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          <svg
+            className="w-5 h-5 text-yellow-400"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+            />
           </svg>
         );
       case 'info':
         return (
-          <svg className="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          <svg
+            className="w-5 h-5 text-blue-400"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+            />
           </svg>
         );
     }
@@ -94,18 +138,10 @@ function NotificationItem({ id, type, title, message, duration = 5000, onClose }
     >
       <div className="p-4 sm:p-5">
         <div className="flex items-start space-x-3">
-          <div className="flex-shrink-0 mt-0.5">
-            {getIcon()}
-          </div>
+          <div className="flex-shrink-0 mt-0.5">{getIcon()}</div>
           <div className="flex-1 min-w-0">
-            {title && (
-              <p className="text-sm font-semibold mb-1">
-                {title}
-              </p>
-            )}
-            <p className="text-sm leading-relaxed">
-              {message}
-            </p>
+            {title && <p className="text-sm font-semibold mb-1">{title}</p>}
+            <p className="text-sm leading-relaxed">{message}</p>
           </div>
           <div className="flex-shrink-0 ml-4">
             <button
@@ -114,7 +150,12 @@ function NotificationItem({ id, type, title, message, duration = 5000, onClose }
               aria-label="Close notification"
             >
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M6 18L18 6M6 6l12 12"
+                />
               </svg>
             </button>
           </div>
@@ -139,11 +180,7 @@ export default function NotificationSystem() {
       role="region"
     >
       {notifications.map((notification) => (
-        <NotificationItem
-          key={notification.id}
-          {...notification}
-          onClose={removeNotification}
-        />
+        <NotificationItem key={notification.id} {...notification} onClose={removeNotification} />
       ))}
     </div>
   );
@@ -173,7 +210,7 @@ export function useNotifications() {
     showSuccess,
     showError,
     showWarning,
-    showInfo
+    showInfo,
   };
 }
 
@@ -183,62 +220,62 @@ export const CheckoutNotifications = {
     type: 'success' as const,
     title: 'Address Saved',
     message: 'Your shipping address has been saved successfully.',
-    duration: 3000
+    duration: 3000,
   }),
-  
+
   paymentInitialized: () => ({
     type: 'info' as const,
     title: 'Payment Initialized',
     message: 'Redirecting to secure payment gateway...',
-    duration: 2000
+    duration: 2000,
   }),
-  
+
   paymentSuccess: () => ({
     type: 'success' as const,
     title: 'Payment Successful',
     message: 'Your payment has been processed successfully!',
-    duration: 5000
+    duration: 5000,
   }),
-  
+
   paymentFailed: (error?: string) => ({
     type: 'error' as const,
     title: 'Payment Failed',
     message: error || 'There was an issue processing your payment. Please try again.',
-    duration: 7000
+    duration: 7000,
   }),
-  
+
   orderCreated: (orderNumber: string) => ({
     type: 'success' as const,
     title: 'Order Created',
     message: `Your order #${orderNumber} has been created successfully!`,
-    duration: 5000
+    duration: 5000,
   }),
-  
+
   whatsappHelp: () => ({
     type: 'info' as const,
     title: 'WhatsApp Support',
     message: 'Opening WhatsApp to connect you with our support team.',
-    duration: 3000
+    duration: 3000,
   }),
-  
+
   addressValidationError: () => ({
     type: 'warning' as const,
     title: 'Address Incomplete',
     message: 'Please complete all required address fields before continuing.',
-    duration: 4000
+    duration: 4000,
   }),
-  
+
   networkError: () => ({
     type: 'error' as const,
     title: 'Connection Error',
     message: 'Please check your internet connection and try again.',
-    duration: 5000
+    duration: 5000,
   }),
-  
+
   sessionExpired: () => ({
     type: 'warning' as const,
     title: 'Session Expired',
     message: 'Your session has expired. Please refresh the page and try again.',
-    duration: 6000
-  })
+    duration: 6000,
+  }),
 };

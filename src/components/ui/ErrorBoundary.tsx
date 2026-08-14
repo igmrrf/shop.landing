@@ -1,6 +1,7 @@
 'use client';
 
-import React, { Component, ErrorInfo, ReactNode } from 'react';
+import type React from 'react';
+import { Component, type ErrorInfo, type ReactNode } from 'react';
 
 interface Props {
   children: ReactNode;
@@ -23,12 +24,12 @@ class ErrorBoundary extends Component<Props, State> {
     return { hasError: true, error };
   }
 
-  componentDidCatch(error: Error, errorInfo: ErrorInfo) {
+  override componentDidCatch(error: Error, errorInfo: ErrorInfo) {
     console.error('ErrorBoundary caught an error:', error, errorInfo);
     this.props.onError?.(error, errorInfo);
   }
 
-  render() {
+  override render() {
     if (this.state.hasError) {
       if (this.props.fallback) {
         return this.props.fallback;
@@ -51,11 +52,10 @@ class ErrorBoundary extends Component<Props, State> {
               />
             </svg>
           </div>
-          <h2 className="text-xl font-semibold text-text-dark mb-2">
-            Something went wrong
-          </h2>
+          <h2 className="text-xl font-semibold text-text-dark mb-2">Something went wrong</h2>
           <p className="text-text-muted mb-4 max-w-md">
-            We encountered an unexpected error. Please try refreshing the page or contact support if the problem persists.
+            We encountered an unexpected error. Please try refreshing the page or contact support if
+            the problem persists.
           </p>
           <button
             onClick={() => window.location.reload()}
@@ -85,12 +85,7 @@ export function ProductLoadError({ onRetry }: { onRetry?: () => void }) {
   return (
     <div className="flex flex-col items-center justify-center p-8 text-center bg-gray-50 rounded-lg">
       <div className="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mb-4">
-        <svg
-          className="w-6 h-6 text-red-600"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
+        <svg className="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -99,12 +94,8 @@ export function ProductLoadError({ onRetry }: { onRetry?: () => void }) {
           />
         </svg>
       </div>
-      <h3 className="text-lg font-semibold text-text-dark mb-2">
-        Failed to load product
-      </h3>
-      <p className="text-text-muted mb-4">
-        We couldn't load this product. Please try again.
-      </p>
+      <h3 className="text-lg font-semibold text-text-dark mb-2">Failed to load product</h3>
+      <p className="text-text-muted mb-4">We couldn't load this product. Please try again.</p>
       {onRetry && (
         <button
           onClick={onRetry}
@@ -135,11 +126,10 @@ export function NetworkError({ onRetry }: { onRetry?: () => void }) {
           />
         </svg>
       </div>
-      <h2 className="text-xl font-semibold text-text-dark mb-2">
-        Connection Problem
-      </h2>
+      <h2 className="text-xl font-semibold text-text-dark mb-2">Connection Problem</h2>
       <p className="text-text-muted mb-4 max-w-md">
-        We're having trouble connecting to our servers. Please check your internet connection and try again.
+        We're having trouble connecting to our servers. Please check your internet connection and
+        try again.
       </p>
       {onRetry && (
         <button
@@ -153,11 +143,11 @@ export function NetworkError({ onRetry }: { onRetry?: () => void }) {
   );
 }
 
-export function EmptyState({ 
-  title = "No items found",
+export function EmptyState({
+  title = 'No items found',
   description = "We couldn't find any items matching your criteria.",
   action,
-  icon
+  icon,
 }: {
   title?: string;
   description?: string;
@@ -165,12 +155,7 @@ export function EmptyState({
   icon?: React.ReactNode;
 }) {
   const defaultIcon = (
-    <svg
-      className="w-12 h-12 text-gray-400"
-      fill="none"
-      stroke="currentColor"
-      viewBox="0 0 24 24"
-    >
+    <svg className="w-12 h-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
       <path
         strokeLinecap="round"
         strokeLinejoin="round"

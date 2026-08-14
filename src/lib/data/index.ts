@@ -1,53 +1,50 @@
-// Export database functions for product data
+export type {
+  FilterOptions,
+  Product,
+  SearchState,
+  WhatsAppMessage,
+} from '../types';
 export {
+  calculateDiscountPercentage,
+  cn,
+  createSlug,
+  debounce,
+  filterProducts,
+  formatDiscount,
+  formatPrice,
+  generateProductSlug,
+  generateSlugFromId,
+  generateWhatsAppUrl,
+  getCategoryDisplayName,
+  getConditionBadgeColor,
+  getFeaturedProducts,
+  getFilterOptions,
+  getRelatedProducts,
+  isProductOnSale,
+  parseProductSlug,
+  searchProductsWithHighlight,
+  sortProducts,
+} from '../utils';
+export {
+  checkDatabaseConnection,
+  createProduct,
+  deleteProduct,
   getAllProducts,
-  getProductById,
-  getProductBySlug,
-  getProductsByCategory,
-  getProductsByBrand,
-  getProductsByCondition,
-  getPriceRange,
   getBrands,
   getCategories,
   getConditions,
-  createProduct,
-  updateProduct,
-  deleteProduct,
-  checkDatabaseConnection,
   getDatabaseStats,
-  prisma
+  getPriceRange,
+  getProductById,
+  getProductBySlug,
+  getProductsByBrand,
+  getProductsByCategory,
+  getProductsByCondition,
+  updateProduct,
 } from './database';
-
-// Export original mock data for fallback or migration purposes
 export {
-  products as mockProducts,
   brands as mockBrands,
   categories as mockCategories,
-  conditions as mockConditions
+  conditions as mockConditions,
+  products as mockProducts,
 } from './products';
-
-// Re-export types for convenience
-export type { Product, FilterOptions, SearchState, WhatsAppMessage } from '../types';
-
-// Export utility functions
-export {
-  cn,
-  formatPrice,
-  generateWhatsAppUrl,
-  filterProducts,
-  sortProducts,
-  debounce,
-  getFilterOptions,
-  calculateDiscountPercentage,
-  formatDiscount,
-  getConditionBadgeColor,
-  getCategoryDisplayName,
-  createSlug,
-  generateSlugFromId,
-  generateProductSlug,
-  parseProductSlug,
-  isProductOnSale,
-  getFeaturedProducts,
-  searchProductsWithHighlight,
-  getRelatedProducts
-} from '../utils';

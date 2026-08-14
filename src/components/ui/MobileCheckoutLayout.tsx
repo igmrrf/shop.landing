@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useGlobalState } from '@/lib/store/context';
 import { formatPrice } from '@/lib/utils';
 
@@ -18,7 +18,7 @@ export default function MobileCheckoutLayout({ children }: MobileCheckoutLayoutP
     const checkMobile = () => {
       setIsMobile(window.innerWidth < 1024);
     };
-    
+
     checkMobile();
     window.addEventListener('resize', checkMobile);
     return () => window.removeEventListener('resize', checkMobile);
@@ -39,14 +39,19 @@ export default function MobileCheckoutLayout({ children }: MobileCheckoutLayoutP
           aria-controls="mobile-order-summary"
         >
           <div className="flex items-center space-x-2">
-            <svg 
-              className="w-5 h-5 text-gray-400" 
-              fill="none" 
-              stroke="currentColor" 
+            <svg
+              className="w-5 h-5 text-gray-400"
+              fill="none"
+              stroke="currentColor"
               viewBox="0 0 24 24"
               aria-hidden="true"
             >
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"
+              />
             </svg>
             <span className="text-sm font-medium text-gray-900">
               {isOrderSummaryOpen ? 'Hide' : 'Show'} order summary
@@ -56,23 +61,28 @@ export default function MobileCheckoutLayout({ children }: MobileCheckoutLayoutP
             <span className="text-lg font-semibold text-gray-900">
               {formatPrice(cart.totalPrice)}
             </span>
-            <svg 
+            <svg
               className={`w-4 h-4 text-gray-400 transform transition-transform ${
                 isOrderSummaryOpen ? 'rotate-180' : ''
               }`}
-              fill="none" 
-              stroke="currentColor" 
+              fill="none"
+              stroke="currentColor"
               viewBox="0 0 24 24"
               aria-hidden="true"
             >
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M19 9l-7 7-7-7"
+              />
             </svg>
           </div>
         </button>
 
         {/* Mobile Order Summary Dropdown */}
         {isOrderSummaryOpen && (
-          <div 
+          <div
             id="mobile-order-summary"
             className="border-t border-gray-200 bg-gray-50 px-4 py-4 space-y-4"
           >
@@ -129,9 +139,7 @@ export default function MobileCheckoutLayout({ children }: MobileCheckoutLayoutP
       </div>
 
       {/* Main Content */}
-      <div className="px-4 py-6">
-        {children}
-      </div>
+      <div className="px-4 py-6">{children}</div>
 
       {/* Mobile Checkout Progress Footer */}
       {checkout.step !== 'confirmation' && (
@@ -144,13 +152,13 @@ export default function MobileCheckoutLayout({ children }: MobileCheckoutLayoutP
               {formatPrice(cart.totalPrice)}
             </div>
           </div>
-          
+
           {/* Progress Bar */}
           <div className="mt-2 w-full bg-gray-200 rounded-full h-1">
-            <div 
+            <div
               className="bg-primary h-1 rounded-full transition-all duration-300"
-              style={{ 
-                width: checkout.step === 'shipping' ? '50%' : '100%' 
+              style={{
+                width: checkout.step === 'shipping' ? '50%' : '100%',
               }}
               role="progressbar"
               aria-valuenow={checkout.step === 'shipping' ? 50 : 100}
@@ -176,49 +184,52 @@ export function MobileCheckoutHeader({ title, step }: { title: string; step?: st
           aria-label="Go back"
         >
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M15 19l-7-7 7-7"
+            />
           </svg>
         </button>
         <div>
           <h1 className="text-lg font-semibold text-gray-900">{title}</h1>
-          {step && (
-            <p className="text-sm text-gray-500">{step}</p>
-          )}
+          {step && <p className="text-sm text-gray-500">{step}</p>}
         </div>
       </div>
     </div>
   );
 }
 
-export function MobileFormSection({ 
-  title, 
-  children, 
-  isLast = false 
-}: { 
-  title: string; 
+export function MobileFormSection({
+  title,
+  children,
+  isLast = false,
+}: {
+  title: string;
   children: React.ReactNode;
   isLast?: boolean;
 }) {
   return (
-    <div className={`bg-white rounded-lg shadow-sm border border-gray-200 ${!isLast ? 'mb-4' : ''}`}>
+    <div
+      className={`bg-white rounded-lg shadow-sm border border-gray-200 ${!isLast ? 'mb-4' : ''}`}
+    >
       <div className="px-4 py-3 border-b border-gray-200">
         <h2 className="text-base font-semibold text-gray-900">{title}</h2>
       </div>
-      <div className="p-4">
-        {children}
-      </div>
+      <div className="p-4">{children}</div>
     </div>
   );
 }
 
-export function MobileActionButton({ 
-  children, 
-  onClick, 
+export function MobileActionButton({
+  children,
+  onClick,
   disabled = false,
   variant = 'primary',
   fullWidth = true,
   loading = false,
-  ...props 
+  ...props
 }: {
   children: React.ReactNode;
   onClick?: () => void;
@@ -260,14 +271,20 @@ export function MobileActionButton({
       {...props}
     >
       {loading && (
-        <svg 
-          className="animate-spin h-5 w-5" 
-          fill="none" 
-          viewBox="0 0 24 24"
-          aria-hidden="true"
-        >
-          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+        <svg className="animate-spin h-5 w-5" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+          <circle
+            className="opacity-25"
+            cx="12"
+            cy="12"
+            r="10"
+            stroke="currentColor"
+            strokeWidth="4"
+          />
+          <path
+            className="opacity-75"
+            fill="currentColor"
+            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+          />
         </svg>
       )}
       {children}

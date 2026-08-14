@@ -1,6 +1,6 @@
 'use client';
 
-import React, { Component, ErrorInfo, ReactNode } from 'react';
+import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { useGlobalState } from '@/lib/store/context';
 
 interface Props {
@@ -22,16 +22,16 @@ class CartErrorBoundary extends Component<Props, State> {
 
   static getDerivedStateFromError(error: Error): State {
     const errorId = `cart-error-${Date.now()}`;
-    return { 
-      hasError: true, 
+    return {
+      hasError: true,
       error,
-      errorId
+      errorId,
     };
   }
 
-  componentDidCatch(error: Error, errorInfo: ErrorInfo) {
+  override componentDidCatch(error: Error, errorInfo: ErrorInfo) {
     console.error('CartErrorBoundary caught an error:', error, errorInfo);
-    
+
     // Log cart-specific error details
     console.error('Cart error details:', {
       errorId: this.state.errorId,
@@ -54,7 +54,7 @@ class CartErrorBoundary extends Component<Props, State> {
       // Clear cart data from localStorage as a recovery mechanism
       localStorage.removeItem('hikari-cart');
       localStorage.removeItem('hikari-user-preferences');
-      
+
       // Reload the page to reset state
       window.location.reload();
     } catch (error) {
@@ -64,7 +64,7 @@ class CartErrorBoundary extends Component<Props, State> {
     }
   };
 
-  render() {
+  override render() {
     if (this.state.hasError) {
       return (
         <div className="fixed inset-0 bg-black bg-opacity-50 z-[80] flex items-center justify-center p-4">
@@ -84,13 +84,12 @@ class CartErrorBoundary extends Component<Props, State> {
                 />
               </svg>
             </div>
-            
-            <h2 className="text-xl font-semibold text-gray-900 text-center mb-2">
-              Cart Error
-            </h2>
-            
+
+            <h2 className="text-xl font-semibold text-gray-900 text-center mb-2">Cart Error</h2>
+
             <p className="text-gray-600 text-center mb-6">
-              We encountered an issue with your shopping cart. This might be due to corrupted data or a temporary problem.
+              We encountered an issue with your shopping cart. This might be due to corrupted data
+              or a temporary problem.
             </p>
 
             <div className="space-y-3">
@@ -100,16 +99,16 @@ class CartErrorBoundary extends Component<Props, State> {
               >
                 Try Again
               </button>
-              
+
               <button
                 onClick={this.handleClearCart}
                 className="w-full px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
               >
                 Clear Cart & Restart
               </button>
-              
+
               <button
-                onClick={() => window.location.href = '/'}
+                onClick={() => (window.location.href = '/')}
                 className="w-full px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
               >
                 Go to Homepage
@@ -137,7 +136,7 @@ export function useCartErrorHandler() {
   return {
     handleCartError: (error: Error, context?: string) => {
       console.error(`Cart error${context ? ` in ${context}` : ''}:`, error);
-      
+
       addNotification({
         type: 'error',
         title: 'Cart Error',
@@ -148,7 +147,7 @@ export function useCartErrorHandler() {
 
     handleStorageError: (error: Error) => {
       console.error('Storage error:', error);
-      
+
       if (error.message.includes('quota') || error.message.includes('storage')) {
         addNotification({
           type: 'warning',
@@ -170,7 +169,7 @@ export function useCartErrorHandler() {
       try {
         // Clear cart and reset to a known good state
         clearCart();
-        
+
         addNotification({
           type: 'info',
           title: 'Cart Reset',

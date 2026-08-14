@@ -1,14 +1,14 @@
-"use client";
+'use client';
 
-import { useGlobalState } from "@/lib/store/context";
-import { Product } from "@/lib/types";
-import { LoadingButton } from "./ui/Skeleton";
+import { useGlobalState } from '@/lib/store/context';
+import type { Product } from '@/lib/types';
+import { LoadingButton } from './ui/Skeleton';
 
 interface AddToCartButtonProps {
   product: Product;
   quantity?: number;
-  variant?: "primary" | "secondary" | "outline";
-  size?: "sm" | "md" | "lg";
+  variant?: 'primary' | 'secondary' | 'outline';
+  size?: 'sm' | 'md' | 'lg';
   className?: string;
   disabled?: boolean;
   showIcon?: boolean;
@@ -18,19 +18,17 @@ interface AddToCartButtonProps {
 export default function AddToCartButton({
   product,
   quantity = 1,
-  variant = "primary",
-  size = "md",
-  className = "",
+  variant = 'primary',
+  size = 'md',
+  className = '',
   disabled = false,
   showIcon = true,
   children,
 }: AddToCartButtonProps) {
   const { state, addToCart } = useGlobalState();
 
-  const isLoading = state.ui.cartOperations[product.id] === "adding";
-  const isInCart = state.cart.items.some(
-    (item) => item.productId === product.id,
-  );
+  const isLoading = state.ui.cartOperations[product.id] === 'adding';
+  const isInCart = state.cart.items.some((item) => item.productId === product.id);
 
   const handleAddToCart = () => {
     if (!product.inStock || disabled || isLoading) return;
@@ -39,27 +37,27 @@ export default function AddToCartButton({
 
   const getVariantClasses = () => {
     switch (variant) {
-      case "primary":
-        return "bg-primary text-white hover:bg-primary-dark active:bg-primary-dark";
-      case "secondary":
-        return "bg-gray-600 text-white hover:bg-gray-700 active:bg-gray-800";
-      case "outline":
-        return "border-2 border-primary text-primary hover:bg-primary hover:text-white active:bg-primary-dark";
+      case 'primary':
+        return 'bg-primary text-white hover:bg-primary-dark active:bg-primary-dark';
+      case 'secondary':
+        return 'bg-gray-600 text-white hover:bg-gray-700 active:bg-gray-800';
+      case 'outline':
+        return 'border-2 border-primary text-primary hover:bg-primary hover:text-white active:bg-primary-dark';
       default:
-        return "bg-primary text-white hover:bg-primary-dark active:bg-primary-dark";
+        return 'bg-primary text-white hover:bg-primary-dark active:bg-primary-dark';
     }
   };
 
   const getSizeClasses = () => {
     switch (size) {
-      case "sm":
-        return "px-3 py-1.5 text-sm min-h-[36px]";
-      case "md":
-        return "px-4 py-2 text-base min-h-[44px]";
-      case "lg":
-        return "px-6 py-3 text-lg min-h-[48px]";
+      case 'sm':
+        return 'px-3 py-1.5 text-sm min-h-[36px]';
+      case 'md':
+        return 'px-4 py-2 text-base min-h-[44px]';
+      case 'lg':
+        return 'px-6 py-3 text-lg min-h-[48px]';
       default:
-        return "px-4 py-2 text-base min-h-[44px]";
+        return 'px-4 py-2 text-base min-h-[44px]';
     }
   };
 
@@ -78,22 +76,18 @@ export default function AddToCartButton({
         transition-all duration-200 touch-manipulation
         disabled:opacity-50 disabled:cursor-not-allowed
         whitespace-nowrap
-        ${showIcon && hasText ? "gap-2" : ""}
+        ${showIcon && hasText ? 'gap-2' : ''}
         ${getVariantClasses()}
         ${getSizeClasses()}
         ${className}
       `}
       aria-label={
-        !product.inStock
-          ? "Product out of stock"
-          : isInCart
-            ? "Add another to cart"
-            : "Add to cart"
+        !product.inStock ? 'Product out of stock' : isInCart ? 'Add another to cart' : 'Add to cart'
       }
     >
       {showIcon && (
         <svg
-          className={`${size === "sm" ? "w-4 h-4" : size === "lg" ? "w-5 h-5" : "w-4 h-4"} flex-shrink-0`}
+          className={`${size === 'sm' ? 'w-4 h-4' : size === 'lg' ? 'w-5 h-5' : 'w-4 h-4'} flex-shrink-0`}
           fill="none"
           stroke="currentColor"
           viewBox="0 0 24 24"
@@ -110,14 +104,9 @@ export default function AddToCartButton({
 
       {children || (
         <span className="whitespace-nowrap">
-          {!product.inStock
-            ? "Out of Stock"
-            : isInCart
-              ? "Add Another"
-              : "Add to Cart"}
+          {!product.inStock ? 'Out of Stock' : isInCart ? 'Add Another' : 'Add to Cart'}
         </span>
       )}
     </LoadingButton>
   );
 }
-

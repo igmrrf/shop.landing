@@ -4,12 +4,7 @@
  * These tests verify that components can render without throwing errors
  */
 
-import test from 'node:test';
-import test from 'node:test';
-import test from 'node:test';
-import test from 'node:test';
-import test from 'node:test';
-import { describe } from 'node:test';
+import test, { describe } from 'node:test';
 import React from 'react';
 
 // Mock the global state context
@@ -19,7 +14,7 @@ const mockGlobalState = {
       items: [],
       totalPrice: 0,
       totalItems: 0,
-      isOpen: false
+      isOpen: false,
     },
     checkout: {
       step: 'shipping' as const,
@@ -30,18 +25,18 @@ const mockGlobalState = {
       paymentReference: null,
       order: null,
       isProcessing: false,
-      errors: {}
-    }
+      errors: {},
+    },
   },
   setCheckoutStep: jest.fn(),
   setShippingAddress: jest.fn(),
   setBillingAddress: jest.fn(),
-  setUseSameAddress: jest.fn()
+  setUseSameAddress: jest.fn(),
 };
 
 // Mock the useGlobalState hook
 jest.mock('@/lib/store/context', () => ({
-  useGlobalState: () => mockGlobalState
+  useGlobalState: () => mockGlobalState,
 }));
 
 // Mock the useWhatsApp hook
@@ -50,16 +45,14 @@ jest.mock('@/hooks/useWhatsApp', () => ({
     contactForAddressHelp: jest.fn(),
     contactForCheckoutSupport: jest.fn(),
     contactForPaymentIssue: jest.fn(),
-    contactForOrderCompletion: jest.fn()
-  })
+    contactForOrderCompletion: jest.fn(),
+  }),
 }));
 
-// Mock Next.js router
-jest.mock('next/navigation', () => ({
-  useRouter: () => ({
-    push: jest.fn(),
-    back: jest.fn()
-  })
+// Mock TanStack router
+jest.mock('@tanstack/react-router', () => ({
+  useNavigate: () => jest.fn(),
+  Link: ({ children, ...props }: any) => React.createElement('a', props, children),
 }));
 
 describe('Checkout Components Smoke Tests', () => {
@@ -76,17 +69,21 @@ describe('Checkout Components Smoke Tests', () => {
 
   test('CheckoutErrorBoundary renders children when no error', () => {
     const CheckoutErrorBoundary = require('../CheckoutErrorBoundary').default;
-    
+
     const TestComponent = () => <div>Test Content</div>;
-    
+
     expect(() => {
       React.createElement(CheckoutErrorBoundary, {}, React.createElement(TestComponent));
     }).not.toThrow();
   });
 
   test('Skeleton components can be created', () => {
-    const { CheckoutFormSkeleton, AddressFormSkeleton, PaymentSectionSkeleton } = require('../CheckoutSkeleton');
-    
+    const {
+      CheckoutFormSkeleton,
+      AddressFormSkeleton,
+      PaymentSectionSkeleton,
+    } = require('../CheckoutSkeleton');
+
     expect(() => {
       React.createElement(CheckoutFormSkeleton);
       React.createElement(AddressFormSkeleton);
@@ -96,7 +93,7 @@ describe('Checkout Components Smoke Tests', () => {
 
   test('Notification system can be created', () => {
     const NotificationSystem = require('../NotificationSystem').default;
-    
+
     expect(() => {
       React.createElement(NotificationSystem);
     }).not.toThrow();
@@ -104,11 +101,9 @@ describe('Checkout Components Smoke Tests', () => {
 
   test('Mobile layout can be created', () => {
     const MobileCheckoutLayout = require('../MobileCheckoutLayout').default;
-    
+
     expect(() => {
       React.createElement(MobileCheckoutLayout, {}, React.createElement('div', {}, 'Test'));
     }).not.toThrow();
   });
 });
-
-export {};

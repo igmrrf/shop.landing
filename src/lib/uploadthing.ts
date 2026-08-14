@@ -1,24 +1,22 @@
-import { createUploadthing, type FileRouter } from "uploadthing/next";
-import { UploadThingError } from "uploadthing/server";
+import { createUploadthing, type FileRouter } from 'uploadthing/server';
 
 const f = createUploadthing();
 
 // FileRouter for your app, can contain multiple FileRoutes
 export const ourFileRouter = {
   // Define as many FileRoutes as you like, each with a unique routeSlug
-  productImageUploader: f({ image: { maxFileSize: "4MB", maxFileCount: 5 } })
+  productImageUploader: f({ image: { maxFileSize: '4MB', maxFileCount: 5 } })
     // Set permissions and file types for this FileRoute
-    .middleware(async ({ req }) => {
+    .middleware(async ({ req: _req }) => {
       // This code runs on your server before upload
       // You can add authentication here if needed
-      return { userId: "admin" }; // Whatever is returned here is accessible in onUploadComplete as `metadata`
+      return { userId: 'admin' };
     })
     .onUploadComplete(async ({ metadata, file }) => {
       // This code RUNS ON YOUR SERVER after upload
-      console.log("Upload complete for userId:", metadata.userId);
-      console.log("file url", file.ufsUrl);
+      console.log('Upload complete for userId:', metadata.userId);
+      console.log('file url', file.ufsUrl);
 
-      // !!! Whatever is returned here is sent to the clientside `onClientUploadComplete` callback
       return { uploadedBy: metadata.userId, url: file.ufsUrl };
     }),
 } satisfies FileRouter;

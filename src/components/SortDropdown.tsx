@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 interface SortDropdownProps {
   sortBy: 'price-asc' | 'price-desc' | 'name' | 'newest';
@@ -18,7 +18,7 @@ export default function SortDropdown({ sortBy, onSortChange }: SortDropdownProps
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  const currentOption = sortOptions.find(option => option.value === sortBy);
+  const currentOption = sortOptions.find((option) => option.value === sortBy);
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -42,8 +42,18 @@ export default function SortDropdown({ sortBy, onSortChange }: SortDropdownProps
         onClick={() => setIsOpen(!isOpen)}
         className="flex items-center gap-2 px-4 py-2 lg:px-5 lg:py-3 text-sm lg:text-base font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors touch-manipulation min-h-[44px]"
       >
-        <svg className="w-4 h-4 lg:w-5 lg:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12" />
+        <svg
+          className="w-4 h-4 lg:w-5 lg:h-5"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={2}
+            d="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12"
+          />
         </svg>
         <span className="hidden sm:inline">Sort: </span>
         <span>{currentOption?.label}</span>
@@ -72,8 +82,16 @@ export default function SortDropdown({ sortBy, onSortChange }: SortDropdownProps
               >
                 <span className="flex-1">{option.label}</span>
                 {sortBy === option.value && (
-                  <svg className="w-4 h-4 lg:w-5 lg:h-5 ml-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                    <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                  <svg
+                    className="w-4 h-4 lg:w-5 lg:h-5 ml-2 flex-shrink-0"
+                    fill="currentColor"
+                    viewBox="0 0 20 20"
+                  >
+                    <path
+                      fillRule="evenodd"
+                      d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                      clipRule="evenodd"
+                    />
                   </svg>
                 )}
               </button>

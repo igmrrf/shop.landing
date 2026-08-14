@@ -1,22 +1,14 @@
-import { PrismaClient } from '@prisma/client';
+import { asc, count, desc, eq, max, min, sql, sum } from 'drizzle-orm';
+import { db } from '../db';
+import { type NewProductRecord, type ProductRecord, products } from '../db/schema';
 import type { Product } from '../types';
 import { generateProductSlug } from '../utils';
 
-// Create a global instance to avoid multiple connections in development
-const globalForPrisma = globalThis as unknown as {
-  prisma: PrismaClient | undefined;
-};
-
-export const prisma = globalForPrisma.prisma ?? new PrismaClient();
-
-if (process.env.NODE_ENV !== 'production') globalForPrisma.prisma = prisma;
-
-/**
- * Helper function to determine if an error is a database connection error
- */
 function isDatabaseConnectionError(error: unknown): boolean {
-  if (!(error instanceof Error)) return false;
-  
+  if (!(error instanceof Error)) {
+    return false;
+  }
+
   const connectionErrorPatterns = [
     'connect',
     'timeout',
@@ -25,266 +17,199 @@ function isDatabaseConnectionError(error: unknown): boolean {
     'ETIMEDOUT',
     'connection',
     'network',
-    'unreachable'
+    'unreachable',
   ];
-  
-  return connectionErrorPatterns.some(pattern => 
-    error.message.toLowerCase().includes(pattern.toLowerCase())
+
+  return connectionErrorPatterns.some((pattern) =>
+    error.message.toLowerCase().includes(pattern.toLowerCase()),
   );
 }
 
-/**
- * Helper function to get user-friendly error message
- */
-function getDatabaseErrorMessage(error: unknown, operation: string): string {
+function getDatabaseErrorMessage(error: unknown, operationName: string): string {
   if (isDatabaseConnectionError(error)) {
     return 'Unable to connect to the database. Please check your connection and try again.';
   }
-  
-  if (error instanceof Error && error.message.includes('Record to update not found')) {
-    return 'The requested item was not found. It may have been deleted by another user.';
-  }
-  
-  if (error instanceof Error && error.message.includes('Unique constraint')) {
+
+  if (error instanceof Error && error.message.includes('duplicate key')) {
     return 'This item already exists. Please use a different name or identifier.';
   }
-  
-  return `Failed to ${operation}. Please try again later.`;
+
+  return `Failed to ${operationName}. Please try again later.`;
 }
 
-/**
- * Get all products from database
- */
+function transformDatabaseProduct(databaseRecord: ProductRecord): Product {
+  return {
+    id: databaseRecord.id,
+    slug: databaseRecord.slug,
+    name: databaseRecord.name,
+    brand: databaseRecord.brand as Product['brand'],
+    category: databaseRecord.category as Product['category'],
+    condition: databaseRecord.condition as Product['condition'],
+    price: databaseRecord.price,
+    originalPrice: databaseRecord.originalPrice ?? undefined,
+    images: databaseRecord.images,
+    specifications: databaseRecord.specifications,
+    description: databaseRecord.description,
+    inStock: databaseRecord.inStock,
+    quantity: databaseRecord.quantity,
+  };
+}
+
 export async function getAllProducts(): Promise<Product[]> {
   try {
-    const products = await prisma.product.findMany({
-      orderBy: {
-        createdAt: 'desc',
-      },
-    });
-
-    // Transform database products to match frontend Product interface
-    return products.map(transformDatabaseProduct);
+    const records = await db.select().from(products).orderBy(desc(products.createdAt));
+    return records.map((record) => transformDatabaseProduct(record));
   } catch (error) {
     console.error('Error fetching all products:', error);
     throw new Error(getDatabaseErrorMessage(error, 'fetch products'));
   }
 }
 
-/**
- * Get a single product by ID from database
- */
-export async function getProductById(id: string): Promise<Product | null> {
+export async function getProductById(productId: string): Promise<Product | null> {
   try {
-    const product = await prisma.product.findUnique({
-      where: { id },
-    });
+    const [record] = await db.select().from(products).where(eq(products.id, productId)).limit(1);
 
-    if (!product) {
+    if (!record) {
       return null;
     }
 
-    return transformDatabaseProduct(product);
+    return transformDatabaseProduct(record);
   } catch (error) {
     console.error('Error fetching product by ID:', error);
     throw new Error(getDatabaseErrorMessage(error, 'fetch product'));
   }
 }
 
-/**
- * Get a single product by slug from database
- */
-export async function getProductBySlug(slug: string): Promise<Product | null> {
+export async function getProductBySlug(productSlug: string): Promise<Product | null> {
   try {
-    const product = await prisma.product.findUnique({
-      where: { slug },
-    });
+    const [record] = await db
+      .select()
+      .from(products)
+      .where(eq(products.slug, productSlug))
+      .limit(1);
 
-    if (!product) {
+    if (!record) {
       return null;
     }
 
-    return transformDatabaseProduct(product);
+    return transformDatabaseProduct(record);
   } catch (error) {
     console.error('Error fetching product by slug:', error);
     throw new Error(getDatabaseErrorMessage(error, 'fetch product'));
   }
 }
 
-/**
- * Get products by category from database
- */
-export async function getProductsByCategory(category: Product['category']): Promise<Product[]> {
+export async function getProductsByCategory(categoryName: Product['category']): Promise<Product[]> {
   try {
-    const products = await prisma.product.findMany({
-      where: { category },
-      orderBy: {
-        createdAt: 'desc',
-      },
-    });
+    const records = await db
+      .select()
+      .from(products)
+      .where(eq(products.category, categoryName))
+      .orderBy(desc(products.createdAt));
 
-    return products.map(transformDatabaseProduct);
+    return records.map((record) => transformDatabaseProduct(record));
   } catch (error) {
     console.error('Error fetching products by category:', error);
     throw new Error('Failed to fetch products by category from database');
   }
 }
 
-/**
- * Get products by brand from database
- */
-export async function getProductsByBrand(brand: Product['brand']): Promise<Product[]> {
+export async function getProductsByBrand(brandName: Product['brand']): Promise<Product[]> {
   try {
-    const products = await prisma.product.findMany({
-      where: { brand },
-      orderBy: {
-        createdAt: 'desc',
-      },
-    });
+    const records = await db
+      .select()
+      .from(products)
+      .where(eq(products.brand, brandName))
+      .orderBy(desc(products.createdAt));
 
-    return products.map(transformDatabaseProduct);
+    return records.map((record) => transformDatabaseProduct(record));
   } catch (error) {
     console.error('Error fetching products by brand:', error);
     throw new Error('Failed to fetch products by brand from database');
   }
 }
 
-/**
- * Get products by condition from database
- */
-export async function getProductsByCondition(condition: Product['condition']): Promise<Product[]> {
+export async function getProductsByCondition(
+  conditionName: Product['condition'],
+): Promise<Product[]> {
   try {
-    const products = await prisma.product.findMany({
-      where: { condition },
-      orderBy: {
-        createdAt: 'desc',
-      },
-    });
+    const records = await db
+      .select()
+      .from(products)
+      .where(eq(products.condition, conditionName))
+      .orderBy(desc(products.createdAt));
 
-    return products.map(transformDatabaseProduct);
+    return records.map((record) => transformDatabaseProduct(record));
   } catch (error) {
     console.error('Error fetching products by condition:', error);
     throw new Error('Failed to fetch products by condition from database');
   }
 }
 
-/**
- * Get price range from database
- */
 export async function getPriceRange(): Promise<[number, number]> {
   try {
-    const result = await prisma.product.aggregate({
-      _min: {
-        price: true,
-      },
-      _max: {
-        price: true,
-      },
-    });
+    const [result] = await db
+      .select({
+        minimumPrice: min(products.price),
+        maximumPrice: max(products.price),
+      })
+      .from(products);
 
-    const minPrice = result._min.price ?? 0;
-    const maxPrice = result._max.price ?? 0;
+    const minimumPrice = result?.minimumPrice ?? 0;
+    const maximumPrice = result?.maximumPrice ?? 0;
 
-    return [minPrice, maxPrice];
+    return [minimumPrice, maximumPrice];
   } catch (error) {
     console.error('Error fetching price range:', error);
     throw new Error('Failed to fetch price range from database');
   }
 }
 
-/**
- * Get unique brands from database
- */
 export async function getBrands(): Promise<string[]> {
   try {
-    const result = await prisma.product.findMany({
-      select: {
-        brand: true,
-      },
-      distinct: ['brand'],
-      orderBy: {
-        brand: 'asc',
-      },
-    });
+    const records = await db
+      .selectDistinct({ brand: products.brand })
+      .from(products)
+      .orderBy(asc(products.brand));
 
-    return result.map(item => item.brand);
+    return records.map((record) => record.brand);
   } catch (error) {
     console.error('Error fetching brands:', error);
     throw new Error('Failed to fetch brands from database');
   }
 }
 
-/**
- * Get unique categories from database
- */
 export async function getCategories(): Promise<string[]> {
   try {
-    const result = await prisma.product.findMany({
-      select: {
-        category: true,
-      },
-      distinct: ['category'],
-      orderBy: {
-        category: 'asc',
-      },
-    });
+    const records = await db
+      .selectDistinct({ category: products.category })
+      .from(products)
+      .orderBy(asc(products.category));
 
-    return result.map(item => item.category);
+    return records.map((record) => record.category);
   } catch (error) {
     console.error('Error fetching categories:', error);
     throw new Error('Failed to fetch categories from database');
   }
 }
 
-/**
- * Get unique conditions from database
- */
 export async function getConditions(): Promise<string[]> {
   try {
-    const result = await prisma.product.findMany({
-      select: {
-        condition: true,
-      },
-      distinct: ['condition'],
-      orderBy: {
-        condition: 'asc',
-      },
-    });
+    const records = await db
+      .selectDistinct({ condition: products.condition })
+      .from(products)
+      .orderBy(asc(products.condition));
 
-    return result.map(item => item.condition);
+    return records.map((record) => record.condition);
   } catch (error) {
     console.error('Error fetching conditions:', error);
     throw new Error('Failed to fetch conditions from database');
   }
 }
 
-/**
- * Transform database product to frontend Product interface
- */
-function transformDatabaseProduct(dbProduct: any): Product {
-  return {
-    id: dbProduct.id,
-    slug: dbProduct.slug, // Always present in database
-    name: dbProduct.name,
-    brand: dbProduct.brand as Product['brand'],
-    category: dbProduct.category as Product['category'],
-    condition: dbProduct.condition as Product['condition'],
-    price: dbProduct.price,
-    originalPrice: dbProduct.originalPrice,
-    images: dbProduct.images,
-    specifications: dbProduct.specifications as Record<string, string>,
-    description: dbProduct.description,
-    inStock: dbProduct.inStock,
-    quantity: dbProduct.quantity,
-  };
-}
-
-/**
- * Check database connection
- */
 export async function checkDatabaseConnection(): Promise<boolean> {
   try {
-    await prisma.$queryRaw`SELECT 1`;
+    await db.execute(sql`SELECT 1`);
     return true;
   } catch (error) {
     console.error('Database connection failed:', error);
@@ -292,29 +217,35 @@ export async function checkDatabaseConnection(): Promise<boolean> {
   }
 }
 
-/**
- * Create a new product with auto-generated slug
- */
 export async function createProduct(productData: Omit<Product, 'id' | 'slug'>): Promise<Product> {
   try {
-    // Generate slug from product data
     const slug = generateProductSlug(
       productData.name,
       productData.brand,
-      productData.specifications
+      productData.specifications,
     );
 
-    // Ensure slug is unique by appending number if needed
     let uniqueSlug = slug;
     let counter = 1;
-    
-    while (await prisma.product.findUnique({ where: { slug: uniqueSlug } })) {
+
+    while (true) {
+      const [existingRecord] = await db
+        .select({ id: products.id })
+        .from(products)
+        .where(eq(products.slug, uniqueSlug))
+        .limit(1);
+
+      if (!existingRecord) {
+        break;
+      }
+
       uniqueSlug = `${slug}-${counter}`;
-      counter++;
+      counter += 1;
     }
 
-    const product = await prisma.product.create({
-      data: {
+    const [insertedRecord] = await db
+      .insert(products)
+      .values({
         slug: uniqueSlug,
         name: productData.name,
         brand: productData.brand,
@@ -326,125 +257,161 @@ export async function createProduct(productData: Omit<Product, 'id' | 'slug'>): 
         specifications: productData.specifications,
         description: productData.description,
         inStock: productData.inStock,
-        quantity: 1, // Default quantity
-      },
-    });
+        quantity: productData.quantity ?? 1,
+      })
+      .returning();
 
-    return transformDatabaseProduct(product);
+    if (!insertedRecord) {
+      throw new Error('Database insert returned empty result');
+    }
+
+    return transformDatabaseProduct(insertedRecord);
   } catch (error) {
     console.error('Error creating product:', error);
     throw new Error('Failed to create product in database');
   }
 }
 
-/**
- * Update a product by ID
- */
-export async function updateProduct(id: string, productData: Partial<Omit<Product, 'id'>>): Promise<Product | null> {
+export async function updateProduct(
+  productId: string,
+  productData: Partial<Omit<Product, 'id'>>,
+): Promise<Product | null> {
   try {
-    // If name, brand, or specifications are being updated, regenerate slug
-    let updateData: any = { ...productData };
-    
+    const updatePayload: Partial<NewProductRecord> = { ...productData };
+
     if (productData.name || productData.brand || productData.specifications) {
-      const currentProduct = await prisma.product.findUnique({ where: { id } });
+      const [currentProduct] = await db
+        .select()
+        .from(products)
+        .where(eq(products.id, productId))
+        .limit(1);
+
       if (currentProduct) {
         const newSlug = generateProductSlug(
           productData.name || currentProduct.name,
           productData.brand || currentProduct.brand,
-          productData.specifications || currentProduct.specifications as Record<string, string>
+          productData.specifications || currentProduct.specifications,
         );
-        
-        // Ensure slug is unique (excluding current product)
+
         let uniqueSlug = newSlug;
         let counter = 1;
-        
+
         while (true) {
-          const existingProduct = await prisma.product.findUnique({ where: { slug: uniqueSlug } });
-          if (!existingProduct || existingProduct.id === id) {
+          const [existingRecord] = await db
+            .select({ id: products.id })
+            .from(products)
+            .where(eq(products.slug, uniqueSlug))
+            .limit(1);
+
+          if (!existingRecord || existingRecord.id === productId) {
             break;
           }
+
           uniqueSlug = `${newSlug}-${counter}`;
-          counter++;
+          counter += 1;
         }
-        
-        updateData.slug = uniqueSlug;
+
+        updatePayload.slug = uniqueSlug;
       }
     }
 
-    const product = await prisma.product.update({
-      where: { id },
-      data: updateData,
-    });
+    const [updatedRecord] = await db
+      .update(products)
+      .set(updatePayload)
+      .where(eq(products.id, productId))
+      .returning();
 
-    return transformDatabaseProduct(product);
+    if (!updatedRecord) {
+      return null;
+    }
+
+    return transformDatabaseProduct(updatedRecord);
   } catch (error) {
     console.error('Error updating product:', error);
     throw new Error(getDatabaseErrorMessage(error, 'update product'));
   }
 }
 
-/**
- * Delete a product by ID
- */
-export async function deleteProduct(id: string): Promise<boolean> {
+export async function deleteProduct(productId: string): Promise<boolean> {
   try {
-    await prisma.product.delete({
-      where: { id },
-    });
-    return true;
+    const deletedRecords = await db
+      .delete(products)
+      .where(eq(products.id, productId))
+      .returning({ id: products.id });
+
+    return deletedRecords.length > 0;
   } catch (error) {
     console.error('Error deleting product:', error);
     return false;
   }
 }
 
-/**
- * Get database statistics
- */
 export async function getDatabaseStats() {
   try {
-    const totalProducts = await prisma.product.count();
-    const inStockProducts = await prisma.product.count({
-      where: { inStock: true },
-    });
+    const [totalRecord] = await db.select({ total: count() }).from(products);
+    const [inStockRecord] = await db
+      .select({ total: count() })
+      .from(products)
+      .where(eq(products.inStock, true));
+
+    const totalProducts = Number(totalRecord?.total ?? 0);
+    const inStockProducts = Number(inStockRecord?.total ?? 0);
     const outOfStockProducts = totalProducts - inStockProducts;
 
-    const brandCounts = await prisma.product.groupBy({
-      by: ['brand'],
-      _count: {
-        brand: true,
-      },
-    });
+    const brandRecords = await db
+      .select({
+        brand: products.brand,
+        total: count(),
+      })
+      .from(products)
+      .groupBy(products.brand)
+      .orderBy(asc(products.brand));
 
-    const categoryCounts = await prisma.product.groupBy({
-      by: ['category'],
-      _count: {
-        category: true,
-      },
-    });
+    const categoryRecords = await db
+      .select({
+        category: products.category,
+        total: count(),
+      })
+      .from(products)
+      .groupBy(products.category)
+      .orderBy(asc(products.category));
 
-    const conditionCounts = await prisma.product.groupBy({
-      by: ['condition'],
-      _count: {
-        condition: true,
-      },
-    });
+    const conditionRecords = await db
+      .select({
+        condition: products.condition,
+        total: count(),
+      })
+      .from(products)
+      .groupBy(products.condition)
+      .orderBy(asc(products.condition));
+
+    const [inventoryRecord] = await db
+      .select({
+        totalValue: sum(sql`${products.price} * ${products.quantity}`),
+      })
+      .from(products)
+      .where(eq(products.inStock, true));
+
+    const totalInventoryValue = Number(inventoryRecord?.totalValue ?? 0);
 
     return {
-      totalProducts,
-      inStockProducts,
-      outOfStockProducts,
-      brandCounts: brandCounts.map(item => ({
-        brand: item.brand,
-        count: item._count.brand,
+      overview: {
+        totalProducts,
+        inStockProducts,
+        outOfStockProducts,
+        totalInventoryValue,
+      },
+      brandCounts: brandRecords.map((record) => ({
+        brand: record.brand,
+        count: Number(record.total),
       })),
-      categoryCounts: categoryCounts.map(item => ({
-        category: item.category,
-        count: item._count.category,
+      categoryCounts: categoryRecords.map((record) => ({
+        category: record.category,
+        count: Number(record.total),
       })),
-      conditionCounts: conditionCounts.map(item => ({
-        condition: item.condition,
-        count: item._count.condition,
+      conditionCounts: conditionRecords.map((record) => ({
+        condition: record.condition,
+        count: Number(record.total),
       })),
     };
   } catch (error) {

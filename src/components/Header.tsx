@@ -1,10 +1,10 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
-import Link from 'next/link';
+import { Link } from '@tanstack/react-router';
+import { useEffect, useRef, useState } from 'react';
 import { CartIconCompact } from '@/components/CartIcon';
 import { useGlobalState } from '@/lib/store/context';
-import { FilterOptions } from '@/lib/types';
+import type { FilterOptions } from '@/lib/types';
 
 interface HeaderProps {
   currentFilters?: FilterOptions;
@@ -17,10 +17,14 @@ export default function Header({ currentFilters, onFiltersChange }: HeaderProps)
   const menuRef = useRef<HTMLDivElement>(null);
 
   // Get current active category from filters
-  const activeCategory = currentFilters?.categories.length === 1 ? currentFilters.categories[0] : 'all';
+  const activeCategory =
+    currentFilters?.categories.length === 1 ? currentFilters.categories[0] : 'all';
 
-  // Close menu when clicking outside
   useEffect(() => {
+    if (!isMenuOpen) {
+      return undefined;
+    }
+
     function handleClickOutside(event: MouseEvent) {
       if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
         setIsMenuOpen(false);
@@ -28,20 +32,18 @@ export default function Header({ currentFilters, onFiltersChange }: HeaderProps)
       }
     }
 
-    if (isMenuOpen) {
-      document.addEventListener('mousedown', handleClickOutside);
-      return () => document.removeEventListener('mousedown', handleClickOutside);
-    }
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
   }, [isMenuOpen, setMobileMenuOpen]);
 
   const handleCategoryFilter = (category: string) => {
     if (!currentFilters || !onFiltersChange) return;
-    
+
     const newFilters = {
       ...currentFilters,
-      categories: category === 'all' ? [] : [category]
+      categories: category === 'all' ? [] : [category],
     };
-    
+
     onFiltersChange(newFilters);
     setIsMenuOpen(false);
     setMobileMenuOpen(false);
@@ -50,8 +52,8 @@ export default function Header({ currentFilters, onFiltersChange }: HeaderProps)
   const getNavButtonClass = (category: string) => {
     const isActive = activeCategory === category;
     return `px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-      isActive 
-        ? 'text-primary bg-primary/10 font-semibold' 
+      isActive
+        ? 'text-primary bg-primary/10 font-semibold'
         : 'text-gray-600 hover:text-primary hover:bg-gray-50'
     }`;
   };
@@ -59,8 +61,8 @@ export default function Header({ currentFilters, onFiltersChange }: HeaderProps)
   const getMobileNavButtonClass = (category: string) => {
     const isActive = activeCategory === category;
     return `block px-3 py-3 rounded-md text-base font-medium transition-colors touch-manipulation min-h-[44px] flex items-center w-full text-left ${
-      isActive 
-        ? 'text-primary bg-primary/10 font-semibold' 
+      isActive
+        ? 'text-primary bg-primary/10 font-semibold'
         : 'text-gray-600 hover:text-primary hover:bg-gray-50'
     }`;
   };
@@ -71,13 +73,14 @@ export default function Header({ currentFilters, onFiltersChange }: HeaderProps)
         <div className="flex items-center justify-between h-16">
           {/* Logo/Brand */}
           <div className="flex items-center">
-            <Link href="/" className="flex-shrink-0 flex items-center space-x-2 hover:opacity-80 transition-opacity">
+            <Link
+              to="/"
+              className="flex-shrink-0 flex items-center space-x-2 hover:opacity-80 transition-opacity"
+            >
               <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
                 <span className="text-white font-bold text-sm">H</span>
               </div>
-              <h1 className="text-xl font-bold text-gray-900">
-                Hikari
-              </h1>
+              <h1 className="text-xl font-bold text-gray-900">Hikari</h1>
             </Link>
           </div>
 
@@ -116,7 +119,7 @@ export default function Header({ currentFilters, onFiltersChange }: HeaderProps)
           <div className="flex items-center space-x-2">
             {/* Cart Icon - visible on all screen sizes */}
             <CartIconCompact className="text-gray-600 hover:text-primary" />
-            
+
             {/* Mobile menu button */}
             <div className="md:hidden">
               <button

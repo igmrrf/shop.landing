@@ -1,8 +1,8 @@
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useDebounce } from '@/hooks/useDebounce';
-import { Product } from '@/lib/types';
+import type { Product } from '@/lib/types';
 
 interface SearchBarProps {
   query: string;
@@ -18,13 +18,18 @@ interface SearchSuggestion {
   product?: Product;
 }
 
-export default function SearchBar({ query, onQueryChange, products = [], placeholder = "Search products..." }: SearchBarProps) {
+export default function SearchBar({
+  query,
+  onQueryChange,
+  products = [],
+  placeholder = 'Search products...',
+}: SearchBarProps) {
   const [isFocused, setIsFocused] = useState(false);
   const [suggestions, setSuggestions] = useState<SearchSuggestion[]>([]);
   const [selectedIndex, setSelectedIndex] = useState(-1);
   const inputRef = useRef<HTMLInputElement>(null);
   const suggestionsRef = useRef<HTMLDivElement>(null);
-  
+
   const debouncedQuery = useDebounce(query, 300);
 
   // Generate suggestions based on query
@@ -39,51 +44,56 @@ export default function SearchBar({ query, onQueryChange, products = [], placeho
 
     // Product name suggestions
     const productMatches = products
-      .filter(product => 
-        product.name.toLowerCase().includes(searchTerm) ||
-        product.description.toLowerCase().includes(searchTerm)
+      .filter(
+        (product) =>
+          product.name.toLowerCase().includes(searchTerm) ||
+          product.description.toLowerCase().includes(searchTerm),
       )
       .slice(0, 5)
-      .map(product => ({
+      .map((product) => ({
         type: 'product' as const,
         value: product.name,
         label: product.name,
-        product
+        product,
       }));
 
     // Brand suggestions
-    const brandMatches = Array.from(new Set(
-      products
-        .filter(product => product.brand.toLowerCase().includes(searchTerm))
-        .map(product => product.brand)
-    ))
+    const brandMatches = Array.from(
+      new Set(
+        products
+          .filter((product) => product.brand.toLowerCase().includes(searchTerm))
+          .map((product) => product.brand),
+      ),
+    )
       .slice(0, 3)
-      .map(brand => ({
+      .map((brand) => ({
         type: 'brand' as const,
         value: brand,
-        label: `All ${brand} products`
+        label: `All ${brand} products`,
       }));
 
     // Category suggestions
-    const categoryMatches = Array.from(new Set(
-      products
-        .filter(product => {
-          const categoryName = product.category === 'mobile' ? 'mobile phones' : product.category;
-          return categoryName.toLowerCase().includes(searchTerm);
-        })
-        .map(product => product.category)
-    ))
+    const categoryMatches = Array.from(
+      new Set(
+        products
+          .filter((product) => {
+            const categoryName = product.category === 'mobile' ? 'mobile phones' : product.category;
+            return categoryName.toLowerCase().includes(searchTerm);
+          })
+          .map((product) => product.category),
+      ),
+    )
       .slice(0, 2)
-      .map(category => ({
+      .map((category) => ({
         type: 'category' as const,
         value: category,
-        label: `All ${category === 'mobile' ? 'mobile phones' : category} products`
+        label: `All ${category === 'mobile' ? 'mobile phones' : category} products`,
       }));
 
     newSuggestions.push(...productMatches, ...brandMatches, ...categoryMatches);
     setSuggestions(newSuggestions.slice(0, 8));
     setSelectedIndex(-1);
-  }, [debouncedQuery]);
+  }, [debouncedQuery, products.filter]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     onQueryChange(e.target.value);
@@ -102,20 +112,19 @@ export default function SearchBar({ query, onQueryChange, products = [], placeho
     switch (e.key) {
       case 'ArrowDown':
         e.preventDefault();
-        setSelectedIndex(prev => 
-          prev < suggestions.length - 1 ? prev + 1 : 0
-        );
+        setSelectedIndex((prev) => (prev < suggestions.length - 1 ? prev + 1 : 0));
         break;
       case 'ArrowUp':
         e.preventDefault();
-        setSelectedIndex(prev => 
-          prev > 0 ? prev - 1 : suggestions.length - 1
-        );
+        setSelectedIndex((prev) => (prev > 0 ? prev - 1 : suggestions.length - 1));
         break;
       case 'Enter':
         e.preventDefault();
         if (selectedIndex >= 0) {
-          handleSuggestionClick(suggestions[selectedIndex]);
+          const selectedSuggestion = suggestions[selectedIndex];
+          if (selectedSuggestion) {
+            handleSuggestionClick(selectedSuggestion);
+          }
         }
         break;
       case 'Escape':
@@ -148,20 +157,50 @@ export default function SearchBar({ query, onQueryChange, products = [], placeho
     switch (type) {
       case 'product':
         return (
-          <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M9 5l7 7-7 7" />
+          <svg
+            className="w-4 h-4 text-gray-400"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M9 5l7 7-7 7"
+            />
           </svg>
         );
       case 'brand':
         return (
-          <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+          <svg
+            className="w-4 h-4 text-gray-400"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"
+            />
           </svg>
         );
       case 'category':
         return (
-          <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+          <svg
+            className="w-4 h-4 text-gray-400"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"
+            />
           </svg>
         );
     }
@@ -185,7 +224,7 @@ export default function SearchBar({ query, onQueryChange, products = [], placeho
             />
           </svg>
         </div>
-        
+
         <input
           ref={inputRef}
           type="text"
@@ -197,7 +236,7 @@ export default function SearchBar({ query, onQueryChange, products = [], placeho
           placeholder={placeholder}
           className="block w-full pl-10 pr-10 py-3 lg:py-4 border border-gray-300 rounded-lg leading-5 bg-white placeholder-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-2 focus:ring-primary focus:border-primary text-gray-900 lg:text-lg transition-colors"
         />
-        
+
         {query && (
           <div className="absolute inset-y-0 right-0 pr-3 lg:pr-4 flex items-center">
             <button
@@ -205,8 +244,18 @@ export default function SearchBar({ query, onQueryChange, products = [], placeho
               className="text-gray-400 hover:text-gray-600 transition-colors touch-manipulation"
               type="button"
             >
-              <svg className="h-5 w-5 lg:h-6 lg:w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              <svg
+                className="h-5 w-5 lg:h-6 lg:w-6"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M6 18L18 6M6 6l12 12"
+                />
               </svg>
             </button>
           </div>
@@ -231,9 +280,7 @@ export default function SearchBar({ query, onQueryChange, products = [], placeho
             >
               {getSuggestionIcon(suggestion.type)}
               <div className="flex-1 min-w-0">
-                <div className="text-sm font-medium text-gray-900 truncate">
-                  {suggestion.label}
-                </div>
+                <div className="text-sm font-medium text-gray-900 truncate">{suggestion.label}</div>
                 {suggestion.product && (
                   <div className="text-xs text-gray-500 truncate">
                     {suggestion.product.brand} • ${suggestion.product.price}
@@ -241,9 +288,7 @@ export default function SearchBar({ query, onQueryChange, products = [], placeho
                 )}
               </div>
               {suggestion.type === 'product' && (
-                <div className="text-xs text-gray-400">
-                  Product
-                </div>
+                <div className="text-xs text-gray-400">Product</div>
               )}
             </button>
           ))}

@@ -1,18 +1,16 @@
-// Export all store-related types and functions
-export * from './types';
-export * from './reducers';
 export * from './context';
-
-// Re-export commonly used types for convenience
+export * from './reducers';
+export * from './tanstack-store';
 export type {
-  GlobalState,
-  CartState,
   CartItem,
-  UserPreferencesState,
-  UIState,
+  CartState,
+  GlobalState,
   GlobalStateAction,
   GlobalStateContextType,
-  SortOption,
-  ViewMode,
   Notification,
+  SortOption,
+  UIState,
+  UserPreferencesState,
+  ViewMode,
 } from './types';
+export * from './types';

@@ -1,17 +1,13 @@
-'use client';
-
-import { useState, forwardRef } from 'react';
-import Image from 'next/image';
+import { forwardRef, useState } from 'react';
 import { cn } from '@/lib/utils';
 
-interface OptimizedImageProps {
+interface OptimizedImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
   src: string;
   alt: string;
   width?: number;
   height?: number;
   fill?: boolean;
   className?: string;
-  sizes?: string;
   priority?: boolean;
   quality?: number;
   placeholder?: 'blur' | 'empty';
@@ -24,31 +20,30 @@ interface OptimizedImageProps {
 }
 
 const OptimizedImage = forwardRef<HTMLImageElement, OptimizedImageProps>(
-  ({
-    src,
-    alt,
-    width,
-    height,
-    fill = false,
-    className,
-    sizes,
-    priority = false,
-    quality = 85,
-    placeholder = 'blur',
-    blurDataURL,
-    onLoad,
-    onError,
-    fallbackSrc = 'https://picsum.photos/800/800?random=fallback',
-    showLoadingPlaceholder = true,
-    aspectRatio,
-    ...props
-  }, ref) => {
+  (
+    {
+      src,
+      alt,
+      width,
+      height,
+      fill = false,
+      className,
+      priority = false,
+      quality = 85,
+      placeholder = 'blur',
+      blurDataURL,
+      onLoad,
+      onError,
+      fallbackSrc = 'https://picsum.photos/800/800?random=fallback',
+      showLoadingPlaceholder = true,
+      aspectRatio,
+      ...props
+    },
+    ref,
+  ) => {
     const [isLoading, setIsLoading] = useState(true);
     const [hasError, setHasError] = useState(false);
     const [imageSrc, setImageSrc] = useState(src);
-
-    // Generate blur placeholder if not provided
-    const defaultBlurDataURL = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAhEAACAQMDBQAAAAAAAAAAAAABAgMABAUGIWGRkqGx0f/EABUBAQEAAAAAAAAAAAAAAAAAAAMF/8QAGhEAAgIDAAAAAAAAAAAAAAAAAAECEgMRkf/aAAwDAQACEQMRAD8AltJagyeH0AthI5xdrLcNM91BF5pX2HaH9bcfaSXWGaRmknyJckliyjqTzSlT54b6bk+h0R//2Q==';
 
     const handleLoad = () => {
       setIsLoading(false);
@@ -83,23 +78,16 @@ const OptimizedImage = forwardRef<HTMLImageElement, OptimizedImageProps>(
     const imageClasses = cn(
       'transition-opacity duration-300',
       isLoading ? 'opacity-0' : 'opacity-100',
-      fill ? '' : className
+      fill ? 'absolute inset-0 w-full h-full object-cover' : className,
     );
 
-    // When fill is used, don't create a wrapper container - let the parent handle positioning
     if (fill) {
       return (
         <>
-          {/* Loading Placeholder */}
           {showLoadingPlaceholder && isLoading && (
             <div className="absolute inset-0 bg-gray-200 animate-pulse flex items-center justify-center">
               <div className="w-8 h-8 text-gray-400">
-                <svg
-                  className="animate-spin"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
+                <svg className="animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -111,7 +99,6 @@ const OptimizedImage = forwardRef<HTMLImageElement, OptimizedImageProps>(
             </div>
           )}
 
-          {/* Error Fallback */}
           {hasError && imageSrc === fallbackSrc && (
             <div className="absolute inset-0 bg-gray-100 flex items-center justify-center">
               <div className="text-center text-gray-500">
@@ -130,17 +117,13 @@ const OptimizedImage = forwardRef<HTMLImageElement, OptimizedImageProps>(
             </div>
           )}
 
-          {/* Optimized Image */}
-          <Image
+          <img
             ref={ref}
             src={imageSrc}
             alt={alt}
-            fill={fill}
-            sizes={sizes}
-            priority={priority}
-            quality={quality}
-            placeholder={placeholder}
-            blurDataURL={blurDataURL || defaultBlurDataURL}
+            loading={priority ? 'eager' : 'lazy'}
+            fetchPriority={priority ? 'high' : 'auto'}
+            decoding="async"
             className={cn(imageClasses, className)}
             onLoad={handleLoad}
             onError={handleError}
@@ -150,25 +133,14 @@ const OptimizedImage = forwardRef<HTMLImageElement, OptimizedImageProps>(
       );
     }
 
-    // For non-fill images, use the container wrapper
-    const containerClasses = cn(
-      'relative overflow-hidden',
-      getAspectRatioClass(),
-      className
-    );
+    const containerClasses = cn('relative overflow-hidden', getAspectRatioClass(), className);
 
     return (
       <div className={containerClasses}>
-        {/* Loading Placeholder */}
         {showLoadingPlaceholder && isLoading && (
           <div className="absolute inset-0 bg-gray-200 animate-pulse flex items-center justify-center">
             <div className="w-8 h-8 text-gray-400">
-              <svg
-                className="animate-spin"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
+              <svg className="animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -180,7 +152,6 @@ const OptimizedImage = forwardRef<HTMLImageElement, OptimizedImageProps>(
           </div>
         )}
 
-        {/* Error Fallback */}
         {hasError && imageSrc === fallbackSrc && (
           <div className="absolute inset-0 bg-gray-100 flex items-center justify-center">
             <div className="text-center text-gray-500">
@@ -199,18 +170,15 @@ const OptimizedImage = forwardRef<HTMLImageElement, OptimizedImageProps>(
           </div>
         )}
 
-        {/* Optimized Image */}
-        <Image
+        <img
           ref={ref}
           src={imageSrc}
           alt={alt}
           width={width}
           height={height}
-          sizes={sizes}
-          priority={priority}
-          quality={quality}
-          placeholder={placeholder}
-          blurDataURL={blurDataURL || defaultBlurDataURL}
+          loading={priority ? 'eager' : 'lazy'}
+          fetchPriority={priority ? 'high' : 'auto'}
+          decoding="async"
           className={imageClasses}
           onLoad={handleLoad}
           onError={handleError}
@@ -218,7 +186,7 @@ const OptimizedImage = forwardRef<HTMLImageElement, OptimizedImageProps>(
         />
       </div>
     );
-  }
+  },
 );
 
 OptimizedImage.displayName = 'OptimizedImage';

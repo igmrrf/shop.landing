@@ -9,10 +9,7 @@ export default function GlobalCartSidebar() {
 
   return (
     <CartErrorBoundary>
-      <CartSidebar
-        isOpen={state.cart.isOpen}
-        onClose={() => setCartOpen(false)}
-      />
+      <CartSidebar isOpen={state.cart.isOpen} onClose={() => setCartOpen(false)} />
     </CartErrorBoundary>
   );
 }

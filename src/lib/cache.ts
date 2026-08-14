@@ -8,8 +8,8 @@
 export function getCacheBustingHeaders(): HeadersInit {
   return {
     'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
-    'Pragma': 'no-cache',
-    'Expires': '0',
+    Pragma: 'no-cache',
+    Expires: '0',
     'Surrogate-Control': 'no-store',
     'X-Timestamp': Date.now().toString(),
   };
@@ -27,9 +27,12 @@ export function getCacheBustingUrl(url: string): string {
 /**
  * Fetch with cache busting
  */
-export async function fetchWithCacheBusting(url: string, options: RequestInit = {}): Promise<Response> {
+export async function fetchWithCacheBusting(
+  url: string,
+  options: RequestInit = {},
+): Promise<Response> {
   const cacheBustingUrl = getCacheBustingUrl(url);
-  
+
   return fetch(cacheBustingUrl, {
     ...options,
     cache: 'no-store',
@@ -47,9 +50,7 @@ export async function clearBrowserCache(): Promise<void> {
   if ('caches' in window) {
     try {
       const cacheNames = await caches.keys();
-      await Promise.all(
-        cacheNames.map(cacheName => caches.delete(cacheName))
-      );
+      await Promise.all(cacheNames.map((cacheName) => caches.delete(cacheName)));
       console.log('Browser cache cleared');
     } catch (error) {
       console.warn('Failed to clear browser cache:', error);

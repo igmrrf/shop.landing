@@ -1,6 +1,10 @@
-import { useState, useEffect } from 'react';
-import { Product } from '@/lib/types';
-import { fetchWithCacheBusting } from '@/lib/cache';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import type { Product } from '@/lib/types';
+import {
+  fetchProductByIdServer,
+  fetchProductsServer,
+  updateProductServer,
+} from '@/server/products';
 
 interface ProductsResponse {
   products: Product[];
@@ -10,11 +14,14 @@ interface ProductsResponse {
     conditions: string[];
     priceRange: [number, number];
     totalCount: number;
+    inStockCount?: number;
+    outOfStockCount?: number;
   };
 }
 
 interface UseProductsOptions {
   includeMetadata?: boolean;
+  inStockOnly?: boolean;
 }
 
 interface UseProductsReturn {
@@ -23,59 +30,31 @@ interface UseProductsReturn {
   loading: boolean;
   error: string | null;
   refetch: () => void;
+  isFetching: boolean;
 }
 
 export function useProducts(options: UseProductsOptions = {}): UseProductsReturn {
-  const [products, setProducts] = useState<Product[]>([]);
-  const [metadata, setMetadata] = useState<ProductsResponse['metadata']>();
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  const fetchProducts = async () => {
-    try {
-      setLoading(true);
-      setError(null);
-
-      const url = new URL('/api/products', window.location.origin);
-      if (options.includeMetadata) {
-        url.searchParams.set('metadata', 'true');
-      }
-
-      const response = await fetchWithCacheBusting(url.toString());
-      
-      if (!response.ok) {
-        throw new Error(`Failed to fetch products: ${response.statusText}`);
-      }
-
-      const data: ProductsResponse = await response.json();
-      
-      setProducts(data.products);
-      if (data.metadata) {
-        setMetadata(data.metadata);
-      }
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Failed to fetch products';
-      setError(errorMessage);
-      console.error('Error fetching products:', err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchProducts();
-  }, [options.includeMetadata]);
-
-  const refetch = () => {
-    fetchProducts();
-  };
+  const { data, isLoading, error, refetch, isFetching } = useQuery({
+    queryKey: [
+      'products',
+      { includeMetadata: options.includeMetadata, inStockOnly: options.inStockOnly },
+    ],
+    queryFn: () =>
+      fetchProductsServer({
+        data: {
+          includeMetadata: options.includeMetadata,
+          inStockOnly: options.inStockOnly,
+        },
+      }),
+  });
 
   return {
-    products,
-    metadata,
-    loading,
-    error,
+    products: data?.products ?? [],
+    metadata: data?.metadata,
+    loading: isLoading,
+    error: error instanceof Error ? error.message : null,
     refetch,
+    isFetching,
   };
 }
 
@@ -88,54 +67,40 @@ interface UseProductReturn {
   loading: boolean;
   error: string | null;
   refetch: () => void;
+  isFetching: boolean;
 }
 
 export function useProduct({ id }: UseProductOptions): UseProductReturn {
-  const [product, setProduct] = useState<Product | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  const fetchProduct = async () => {
-    try {
-      setLoading(true);
-      setError(null);
-
-      const response = await fetchWithCacheBusting(`/api/products/${encodeURIComponent(id)}`);
-      
-      if (!response.ok) {
-        if (response.status === 404) {
-          throw new Error('Product not found');
-        }
-        throw new Error(`Failed to fetch product: ${response.statusText}`);
-      }
-
-      const data = await response.json();
-      setProduct(data.product);
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Failed to fetch product';
-      setError(errorMessage);
-      console.error('Error fetching product:', err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    if (id) {
-      fetchProduct();
-    }
-  }, [id]);
-
-  const refetch = () => {
-    if (id) {
-      fetchProduct();
-    }
-  };
+  const { data, isLoading, error, refetch, isFetching } = useQuery({
+    queryKey: ['product', id],
+    queryFn: () => fetchProductByIdServer({ data: id }),
+    enabled: Boolean(id),
+  });
 
   return {
-    product,
-    loading,
-    error,
+    product: data ?? null,
+    loading: isLoading,
+    error: error instanceof Error ? error.message : null,
     refetch,
+    isFetching,
   };
+}
+
+export function useUpdateProductMutation(productId: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (updatedFields: Partial<Product>) => {
+      return await updateProductServer({
+        data: {
+          id: productId,
+          data: updatedFields,
+        },
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['product', productId] });
+      queryClient.invalidateQueries({ queryKey: ['products'] });
+    },
+  });
 }

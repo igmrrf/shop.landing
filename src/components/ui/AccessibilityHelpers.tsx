@@ -15,30 +15,26 @@ export function SkipToMainContent() {
 }
 
 // Announce important changes to screen readers
-export function LiveRegion({ 
-  message, 
-  priority = 'polite' 
-}: { 
-  message: string; 
+export function LiveRegion({
+  message,
+  priority = 'polite',
+}: {
+  message: string;
   priority?: 'polite' | 'assertive' | 'off';
 }) {
   return (
-    <div
-      aria-live={priority}
-      aria-atomic="true"
-      className="sr-only"
-    >
+    <div aria-live={priority} aria-atomic="true" className="sr-only">
       {message}
     </div>
   );
 }
 
 // Focus management for modal-like components
-export function FocusTrap({ 
-  children, 
+export function FocusTrap({
+  children,
   isActive = true,
-  restoreFocus = true 
-}: { 
+  restoreFocus = true,
+}: {
   children: React.ReactNode;
   isActive?: boolean;
   restoreFocus?: boolean;
@@ -60,7 +56,7 @@ export function FocusTrap({
     // Get all focusable elements
     const getFocusableElements = () => {
       return container.querySelectorAll(
-        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
       ) as NodeListOf<HTMLElement>;
     };
 
@@ -88,15 +84,16 @@ export function FocusTrap({
 
     // Focus the first element
     const focusableElements = getFocusableElements();
-    if (focusableElements.length > 0) {
-      focusableElements[0].focus();
+    const firstFocusable = focusableElements[0];
+    if (firstFocusable) {
+      firstFocusable.focus();
     }
 
     document.addEventListener('keydown', handleKeyDown);
 
     return () => {
       document.removeEventListener('keydown', handleKeyDown);
-      
+
       // Restore focus when component unmounts
       if (restoreFocus && previousFocusRef.current) {
         previousFocusRef.current.focus();
@@ -108,11 +105,7 @@ export function FocusTrap({
     return <>{children}</>;
   }
 
-  return (
-    <div ref={containerRef}>
-      {children}
-    </div>
-  );
+  return <div ref={containerRef}>{children}</div>;
 }
 
 // Keyboard navigation helper for custom components
@@ -122,7 +115,7 @@ export function useKeyboardNavigation(
     loop?: boolean;
     orientation?: 'horizontal' | 'vertical';
     onSelect?: (index: number) => void;
-  } = {}
+  } = {},
 ) {
   const { loop = true, orientation = 'vertical', onSelect } = options;
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -135,7 +128,7 @@ export function useKeyboardNavigation(
     switch (e.key) {
       case nextKey:
         e.preventDefault();
-        setCurrentIndex(prev => {
+        setCurrentIndex((prev) => {
           const next = prev + 1;
           if (next >= items.length) {
             return loop ? 0 : prev;
@@ -146,7 +139,7 @@ export function useKeyboardNavigation(
 
       case prevKey:
         e.preventDefault();
-        setCurrentIndex(prev => {
+        setCurrentIndex((prev) => {
           const next = prev - 1;
           if (next < 0) {
             return loop ? items.length - 1 : prev;
@@ -184,18 +177,14 @@ export function useKeyboardNavigation(
 
 // Screen reader only text
 export function ScreenReaderOnly({ children }: { children: React.ReactNode }) {
-  return (
-    <span className="sr-only">
-      {children}
-    </span>
-  );
+  return <span className="sr-only">{children}</span>;
 }
 
 // Loading announcement for screen readers
-export function LoadingAnnouncement({ 
-  isLoading, 
-  loadingText = "Loading...",
-  completedText = "Loading completed" 
+export function LoadingAnnouncement({
+  isLoading,
+  loadingText = 'Loading...',
+  completedText = 'Loading completed',
 }: {
   isLoading: boolean;
   loadingText?: string;
@@ -206,26 +195,24 @@ export function LoadingAnnouncement({
   useEffect(() => {
     if (isLoading) {
       setAnnouncement(loadingText);
-    } else {
-      // Announce completion after a brief delay
-      const timer = setTimeout(() => {
-        setAnnouncement(completedText);
-      }, 100);
-      return () => clearTimeout(timer);
+      return undefined;
     }
+
+    const timer = setTimeout(() => {
+      setAnnouncement(completedText);
+    }, 100);
+    return () => clearTimeout(timer);
   }, [isLoading, loadingText, completedText]);
 
-  return (
-    <LiveRegion message={announcement} priority="polite" />
-  );
+  return <LiveRegion message={announcement} priority="polite" />;
 }
 
 // Form field error announcement
-export function FieldErrorAnnouncement({ 
-  error, 
-  fieldName 
-}: { 
-  error?: string; 
+export function FieldErrorAnnouncement({
+  error,
+  fieldName,
+}: {
+  error?: string;
   fieldName: string;
 }) {
   const [announcement, setAnnouncement] = useState('');
@@ -238,26 +225,22 @@ export function FieldErrorAnnouncement({
     }
   }, [error, fieldName]);
 
-  return (
-    <LiveRegion message={announcement} priority="assertive" />
-  );
+  return <LiveRegion message={announcement} priority="assertive" />;
 }
 
 // Progress announcement for multi-step processes
-export function ProgressAnnouncement({ 
-  currentStep, 
-  totalSteps, 
-  stepName 
+export function ProgressAnnouncement({
+  currentStep,
+  totalSteps,
+  stepName,
 }: {
   currentStep: number;
   totalSteps: number;
   stepName: string;
 }) {
   const announcement = `Step ${currentStep} of ${totalSteps}: ${stepName}`;
-  
-  return (
-    <LiveRegion message={announcement} priority="polite" />
-  );
+
+  return <LiveRegion message={announcement} priority="polite" />;
 }
 
 // High contrast mode detector
@@ -266,7 +249,7 @@ export function useHighContrastMode() {
 
   useEffect(() => {
     const mediaQuery = window.matchMedia('(prefers-contrast: high)');
-    
+
     const handleChange = (e: MediaQueryListEvent) => {
       setIsHighContrast(e.matches);
     };
@@ -288,7 +271,7 @@ export function useReducedMotion() {
 
   useEffect(() => {
     const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    
+
     const handleChange = (e: MediaQueryListEvent) => {
       setPrefersReducedMotion(e.matches);
     };
@@ -305,10 +288,10 @@ export function useReducedMotion() {
 }
 
 // Checkout-specific accessibility announcements
-export function CheckoutAccessibilityAnnouncements({ 
-  step, 
-  isProcessing, 
-  errors 
+export function CheckoutAccessibilityAnnouncements({
+  step,
+  isProcessing,
+  errors,
 }: {
   step: 'shipping' | 'payment' | 'confirmation';
   isProcessing: boolean;
@@ -320,7 +303,7 @@ export function CheckoutAccessibilityAnnouncements({
     const stepNames = {
       shipping: 'Shipping Information',
       payment: 'Payment Details',
-      confirmation: 'Order Confirmation'
+      confirmation: 'Order Confirmation',
     };
 
     setAnnouncement(`Now on ${stepNames[step]} step`);
@@ -335,13 +318,13 @@ export function CheckoutAccessibilityAnnouncements({
   useEffect(() => {
     const errorMessages = Object.values(errors).filter(Boolean);
     if (errorMessages.length > 0) {
-      setAnnouncement(`Form has ${errorMessages.length} error${errorMessages.length > 1 ? 's' : ''}: ${errorMessages.join(', ')}`);
+      setAnnouncement(
+        `Form has ${errorMessages.length} error${errorMessages.length > 1 ? 's' : ''}: ${errorMessages.join(', ')}`,
+      );
     }
   }, [errors]);
 
-  return (
-    <LiveRegion message={announcement} priority="assertive" />
-  );
+  return <LiveRegion message={announcement} priority="assertive" />;
 }
 
 // Focus management for checkout steps

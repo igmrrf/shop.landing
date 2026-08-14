@@ -1,25 +1,25 @@
-import { useEffect, useRef, useCallback } from 'react';
-import { GlobalState } from '../store/types';
+import { useCallback, useEffect, useRef } from 'react';
+import type { GlobalState } from '../store/types';
 import { storageManager } from './storage-manager';
 
 /**
  * Debounce utility for storage operations
  */
-function useDebounce<T extends (...args: any[]) => any>(
-  callback: T,
-  delay: number
-): T {
+function useDebounce<T extends (...args: any[]) => any>(callback: T, delay: number): T {
   const timeoutRef = useRef<NodeJS.Timeout | undefined>(undefined);
-  
-  return useCallback((...args: Parameters<T>) => {
-    if (timeoutRef.current) {
-      clearTimeout(timeoutRef.current);
-    }
-    
-    timeoutRef.current = setTimeout(() => {
-      callback(...args);
-    }, delay);
-  }, [callback, delay]) as T;
+
+  return useCallback(
+    (...args: Parameters<T>) => {
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+      }
+
+      timeoutRef.current = setTimeout(() => {
+        callback(...args);
+      }, delay);
+    },
+    [callback, delay],
+  ) as T;
 }
 
 /**
@@ -27,7 +27,7 @@ function useDebounce<T extends (...args: any[]) => any>(
  */
 export function usePersistState(state: GlobalState) {
   const previousStateRef = useRef<GlobalState>(state);
-  
+
   // Debounced save function to avoid excessive storage writes
   const debouncedSave = useDebounce(async (stateToSave: GlobalState) => {
     try {
@@ -39,11 +39,12 @@ export function usePersistState(state: GlobalState) {
 
   useEffect(() => {
     const previousState = previousStateRef.current;
-    
+
     // Check if relevant parts of state have changed
     const cartChanged = JSON.stringify(previousState.cart) !== JSON.stringify(state.cart);
-    const preferencesChanged = JSON.stringify(previousState.userPreferences) !== JSON.stringify(state.userPreferences);
-    
+    const preferencesChanged =
+      JSON.stringify(previousState.userPreferences) !== JSON.stringify(state.userPreferences);
+
     if (cartChanged || preferencesChanged) {
       debouncedSave(state);
       previousStateRef.current = state;
@@ -80,14 +81,14 @@ export function useHydrateState(): {
 
       console.log(`Loading state from ${storageType} storage`);
       const persistedState = await storageManager.loadState();
-      
+
       // Validate and sanitize loaded state
       const sanitizedState = sanitizeLoadedState(persistedState);
-      
+
       if (Object.keys(sanitizedState).length > 0) {
         console.log('Successfully loaded persisted state');
       }
-      
+
       return sanitizedState;
     } catch (error) {
       console.error('Failed to load persisted state:', error);
@@ -152,18 +153,22 @@ function sanitizeLoadedState(state: Partial<GlobalState>): Partial<GlobalState> 
     const cart = state.cart;
     if (Array.isArray(cart.items)) {
       // Filter out invalid cart items
-      const validItems = cart.items.filter(item => 
-        item &&
-        typeof item.productId === 'string' &&
-        item.product &&
-        typeof item.product.id === 'string' &&
-        typeof item.quantity === 'number' &&
-        item.quantity > 0
+      const validItems = cart.items.filter(
+        (item) =>
+          item &&
+          typeof item.productId === 'string' &&
+          item.product &&
+          typeof item.product.id === 'string' &&
+          typeof item.quantity === 'number' &&
+          item.quantity > 0,
       );
 
       // Recalculate totals to ensure consistency
       const totalItems = validItems.reduce((sum, item) => sum + item.quantity, 0);
-      const totalPrice = validItems.reduce((sum, item) => sum + (item.product.price * item.quantity), 0);
+      const totalPrice = validItems.reduce(
+        (sum, item) => sum + item.product.price * item.quantity,
+        0,
+      );
 
       sanitized.cart = {
         ...cart,
@@ -178,7 +183,7 @@ function sanitizeLoadedState(state: Partial<GlobalState>): Partial<GlobalState> 
   // Sanitize user preferences
   if (state.userPreferences) {
     const prefs = state.userPreferences;
-    
+
     sanitized.userPreferences = {
       filters: prefs.filters || {
         brands: [],
@@ -203,10 +208,10 @@ function sanitizeLoadedState(state: Partial<GlobalState>): Partial<GlobalState> 
 export function useStorageErrorHandling() {
   const handleStorageError = useCallback((error: Error, operation: string) => {
     console.error(`Storage ${operation} failed:`, error);
-    
+
     // You could dispatch a notification here or trigger error recovery
     // For now, we'll just log the error
-    
+
     // In a real app, you might want to:
     // 1. Show a user notification
     // 2. Attempt recovery strategies

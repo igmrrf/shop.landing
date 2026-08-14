@@ -1,6 +1,6 @@
 'use client';
 
-import React, { Component, ErrorInfo, ReactNode } from 'react';
+import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { useWhatsApp } from '@/hooks/useWhatsApp';
 
 interface Props {
@@ -20,24 +20,24 @@ interface State {
 class CheckoutErrorBoundaryClass extends Component<Props, State> {
   constructor(props: Props) {
     super(props);
-    this.state = { 
+    this.state = {
       hasError: false,
-      errorId: `checkout-error-${Date.now()}`
+      errorId: `checkout-error-${Date.now()}`,
     };
   }
 
   static getDerivedStateFromError(error: Error): State {
-    return { 
-      hasError: true, 
+    return {
+      hasError: true,
       error,
-      errorId: `checkout-error-${Date.now()}`
+      errorId: `checkout-error-${Date.now()}`,
     };
   }
 
-  componentDidCatch(error: Error, errorInfo: ErrorInfo) {
+  override componentDidCatch(error: Error, errorInfo: ErrorInfo) {
     console.error('CheckoutErrorBoundary caught an error:', error, errorInfo);
     this.props.onError?.(error, errorInfo);
-    
+
     // Log to error reporting service
     if (typeof window !== 'undefined') {
       // You can integrate with services like Sentry here
@@ -48,24 +48,26 @@ class CheckoutErrorBoundaryClass extends Component<Props, State> {
         errorId: this.state.errorId,
         timestamp: new Date().toISOString(),
         userAgent: navigator.userAgent,
-        url: window.location.href
+        url: window.location.href,
       });
     }
   }
 
-  render() {
+  override render() {
     if (this.state.hasError) {
       if (this.props.fallback) {
         return this.props.fallback;
       }
 
-      return <CheckoutErrorFallback 
-        error={this.state.error} 
-        errorId={this.state.errorId}
-        cartItems={this.props.cartItems}
-        totalPrice={this.props.totalPrice}
-        onRetry={() => this.setState({ hasError: false, error: undefined })}
-      />;
+      return (
+        <CheckoutErrorFallback
+          error={this.state.error}
+          errorId={this.state.errorId}
+          cartItems={this.props.cartItems}
+          totalPrice={this.props.totalPrice}
+          onRetry={() => this.setState({ hasError: false, error: undefined })}
+        />
+      );
     }
 
     return this.props.children;
@@ -80,22 +82,22 @@ interface CheckoutErrorFallbackProps {
   onRetry: () => void;
 }
 
-function CheckoutErrorFallback({ 
-  error, 
-  errorId, 
-  cartItems, 
-  totalPrice, 
-  onRetry 
+function CheckoutErrorFallback({
+  error,
+  errorId,
+  cartItems,
+  totalPrice,
+  onRetry,
 }: CheckoutErrorFallbackProps) {
   const { contactForCheckoutSupport } = useWhatsApp({});
 
   const handleWhatsAppSupport = () => {
     if (cartItems && totalPrice) {
       contactForCheckoutSupport(
-        cartItems, 
-        totalPrice, 
+        cartItems,
+        totalPrice,
         cartItems.reduce((sum, item) => sum + item.quantity, 0),
-        `I encountered an error during checkout (Error ID: ${errorId}). ${error?.message || 'Unknown error occurred.'}`
+        `I encountered an error during checkout (Error ID: ${errorId}). ${error?.message || 'Unknown error occurred.'}`,
       );
     } else {
       // Fallback to general contact
@@ -105,7 +107,7 @@ function CheckoutErrorFallback({
   };
 
   return (
-    <div 
+    <div
       className="flex flex-col items-center justify-center p-8 text-center bg-red-50 border border-red-200 rounded-lg"
       role="alert"
       aria-live="assertive"
@@ -126,19 +128,18 @@ function CheckoutErrorFallback({
           />
         </svg>
       </div>
-      
-      <h2 className="text-xl font-semibold text-red-800 mb-2">
-        Checkout Error
-      </h2>
-      
+
+      <h2 className="text-xl font-semibold text-red-800 mb-2">Checkout Error</h2>
+
       <p className="text-red-700 mb-4 max-w-md">
-        We encountered an unexpected error during your checkout process. Don't worry - your cart is safe and we're here to help.
+        We encountered an unexpected error during your checkout process. Don't worry - your cart is
+        safe and we're here to help.
       </p>
-      
+
       <div className="text-xs text-red-600 mb-6 font-mono bg-red-100 px-3 py-2 rounded border">
         Error ID: {errorId}
       </div>
-      
+
       <div className="flex flex-col sm:flex-row gap-3 w-full max-w-md">
         <button
           onClick={onRetry}
@@ -147,7 +148,7 @@ function CheckoutErrorFallback({
         >
           Try Again
         </button>
-        
+
         <button
           onClick={handleWhatsAppSupport}
           className="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition-colors flex items-center justify-center space-x-2"
@@ -159,7 +160,7 @@ function CheckoutErrorFallback({
           <span>Get Help</span>
         </button>
       </div>
-      
+
       <p className="text-xs text-red-600 mt-4 max-w-md">
         If the problem persists, please contact our support team with the Error ID above.
       </p>
@@ -173,10 +174,10 @@ export default function CheckoutErrorBoundary(props: Props) {
 }
 
 // Specific error components for different checkout scenarios
-export function PaymentErrorBoundary({ 
-  children, 
-  onPaymentError 
-}: { 
+export function PaymentErrorBoundary({
+  children,
+  onPaymentError,
+}: {
   children: ReactNode;
   onPaymentError?: (error: Error) => void;
 }) {
@@ -189,8 +190,18 @@ export function PaymentErrorBoundary({
       fallback={
         <div className="bg-red-50 border border-red-200 rounded-lg p-6 text-center">
           <div className="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
-            <svg className="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            <svg
+              className="w-6 h-6 text-red-600"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+              />
             </svg>
           </div>
           <h3 className="text-lg font-semibold text-red-800 mb-2">Payment Processing Error</h3>
@@ -211,10 +222,10 @@ export function PaymentErrorBoundary({
   );
 }
 
-export function AddressErrorBoundary({ 
-  children, 
-  onAddressError 
-}: { 
+export function AddressErrorBoundary({
+  children,
+  onAddressError,
+}: {
   children: ReactNode;
   onAddressError?: (error: Error) => void;
 }) {
@@ -227,8 +238,18 @@ export function AddressErrorBoundary({
       fallback={
         <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-6 text-center">
           <div className="w-12 h-12 bg-yellow-100 rounded-full flex items-center justify-center mx-auto mb-4">
-            <svg className="w-6 h-6 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            <svg
+              className="w-6 h-6 text-yellow-600"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+              />
             </svg>
           </div>
           <h3 className="text-lg font-semibold text-yellow-800 mb-2">Address Form Error</h3>

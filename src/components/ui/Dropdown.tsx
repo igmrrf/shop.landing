@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 interface DropdownOption {
   value: string;
@@ -17,19 +17,19 @@ interface DropdownProps {
   disabled?: boolean;
 }
 
-export default function Dropdown({ 
-  options, 
-  value, 
-  onChange, 
-  placeholder = "Select an option",
-  className = "",
+export default function Dropdown({
+  options,
+  value,
+  onChange,
+  placeholder = 'Select an option',
+  className = '',
   error = false,
-  disabled = false
+  disabled = false,
 }: DropdownProps) {
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  const currentOption = options.find(option => option.value === value);
+  const currentOption = options.find((option) => option.value === value);
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -48,8 +48,8 @@ export default function Dropdown({
   };
 
   const baseClassName = `w-full px-3 py-2 text-gray-900 placeholder-gray-500 bg-white border rounded-lg focus:outline-none focus:ring-2 transition-colors ${
-    error 
-      ? 'border-red-300 focus:ring-red-500 focus:border-red-500' 
+    error
+      ? 'border-red-300 focus:ring-red-500 focus:border-red-500'
       : 'border-gray-300 focus:ring-primary focus:border-primary'
   } ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer hover:border-gray-400'}`;
 
@@ -90,8 +90,16 @@ export default function Dropdown({
               >
                 <span>{option.label}</span>
                 {value === option.value && (
-                  <svg className="w-4 h-4 ml-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                    <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                  <svg
+                    className="w-4 h-4 ml-2 flex-shrink-0"
+                    fill="currentColor"
+                    viewBox="0 0 20 20"
+                  >
+                    <path
+                      fillRule="evenodd"
+                      d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                      clipRule="evenodd"
+                    />
                   </svg>
                 )}
               </button>

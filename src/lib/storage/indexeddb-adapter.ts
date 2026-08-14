@@ -1,4 +1,4 @@
-import { StorageAdapter, StorageInfo, StorageError, StorageConfig } from './types';
+import { type StorageAdapter, type StorageConfig, StorageError, type StorageInfo } from './types';
 
 /**
  * IndexedDB storage adapter implementation
@@ -34,16 +34,14 @@ export class IndexedDBAdapter implements StorageAdapter {
       const request = indexedDB.open(this.dbName, this.version);
 
       request.onerror = () => {
-        reject(new StorageError(
-          'Failed to open IndexedDB',
-          'UNAVAILABLE',
-          request.error || undefined
-        ));
+        reject(
+          new StorageError('Failed to open IndexedDB', 'UNAVAILABLE', request.error || undefined),
+        );
       };
 
       request.onsuccess = () => {
         this.db = request.result;
-        
+
         // Handle database errors after opening
         this.db.onerror = (event) => {
           console.error('IndexedDB error:', event);
@@ -54,7 +52,7 @@ export class IndexedDBAdapter implements StorageAdapter {
 
       request.onupgradeneeded = (event) => {
         const db = (event.target as IDBOpenDBRequest).result;
-        
+
         // Create object store if it doesn't exist
         if (!db.objectStoreNames.contains(this.storeName)) {
           db.createObjectStore(this.storeName);
@@ -87,11 +85,7 @@ export class IndexedDBAdapter implements StorageAdapter {
     try {
       return this.db.transaction([this.storeName], mode);
     } catch (error) {
-      throw new StorageError(
-        'Failed to create transaction',
-        'UNAVAILABLE',
-        error as Error
-      );
+      throw new StorageError('Failed to create transaction', 'UNAVAILABLE', error as Error);
     }
   }
 
@@ -108,41 +102,29 @@ export class IndexedDBAdapter implements StorageAdapter {
    */
   private handleRequestError(request: IDBRequest, operation: string): StorageError {
     const error = request.error;
-    
+
     if (error?.name === 'QuotaExceededError') {
-      return new StorageError(
-        'Storage quota exceeded',
-        'QUOTA_EXCEEDED',
-        error
-      );
+      return new StorageError('Storage quota exceeded', 'QUOTA_EXCEEDED', error);
     }
 
     if (error?.name === 'NotAllowedError') {
-      return new StorageError(
-        'Storage access denied',
-        'PERMISSION_DENIED',
-        error
-      );
+      return new StorageError('Storage access denied', 'PERMISSION_DENIED', error);
     }
 
-    return new StorageError(
-      `IndexedDB ${operation} failed`,
-      'UNKNOWN',
-      error || undefined
-    );
+    return new StorageError(`IndexedDB ${operation} failed`, 'UNKNOWN', error || undefined);
   }
 
   async get<T>(key: string): Promise<T | null> {
     try {
       await this.init();
-      
+
       return new Promise((resolve, reject) => {
         const store = this.getStore('readonly');
         const request = store.get(key);
 
         request.onsuccess = () => {
           const result = request.result;
-          
+
           if (result === undefined) {
             resolve(null);
             return;
@@ -150,16 +132,13 @@ export class IndexedDBAdapter implements StorageAdapter {
 
           try {
             // Handle both direct values and wrapped values
-            const value = typeof result === 'object' && result.value !== undefined 
-              ? result.value 
-              : result;
+            const value =
+              typeof result === 'object' && result.value !== undefined ? result.value : result;
             resolve(value);
           } catch (error) {
-            reject(new StorageError(
-              'Failed to deserialize stored data',
-              'CORRUPTED',
-              error as Error
-            ));
+            reject(
+              new StorageError('Failed to deserialize stored data', 'CORRUPTED', error as Error),
+            );
           }
         };
 
@@ -181,7 +160,7 @@ export class IndexedDBAdapter implements StorageAdapter {
 
       return new Promise((resolve, reject) => {
         const store = this.getStore('readwrite');
-        
+
         // Store the value with metadata
         const dataToStore = {
           value,
@@ -293,11 +272,7 @@ export class IndexedDBAdapter implements StorageAdapter {
         percentage: 0,
       };
     } catch (error) {
-      throw new StorageError(
-        'Failed to get storage info',
-        'UNKNOWN',
-        error as Error
-      );
+      throw new StorageError('Failed to get storage info', 'UNKNOWN', error as Error);
     }
   }
 
@@ -326,11 +301,13 @@ export class IndexedDBAdapter implements StorageAdapter {
       };
 
       deleteRequest.onerror = () => {
-        reject(new StorageError(
-          'Failed to delete database',
-          'UNKNOWN',
-          deleteRequest.error || undefined
-        ));
+        reject(
+          new StorageError(
+            'Failed to delete database',
+            'UNKNOWN',
+            deleteRequest.error || undefined,
+          ),
+        );
       };
 
       deleteRequest.onblocked = () => {

@@ -1,4 +1,4 @@
-import { Product, FilterOptions, CheckoutState, Address, Order } from '@/lib/types';
+import type { Address, CheckoutState, FilterOptions, Order, Product } from '@/lib/types';
 
 // Cart-related types
 export interface CartItem {
@@ -67,14 +67,14 @@ export type GlobalStateAction =
   | { type: 'CLEAR_CART' }
   | { type: 'TOGGLE_CART' }
   | { type: 'SET_CART_OPEN'; payload: { isOpen: boolean } }
-  
+
   // User preferences actions
   | { type: 'UPDATE_FILTERS'; payload: { filters: FilterOptions } }
   | { type: 'UPDATE_SORT_BY'; payload: { sortBy: SortOption } }
   | { type: 'UPDATE_VIEW_MODE'; payload: { viewMode: ViewMode } }
   | { type: 'ADD_TO_RECENTLY_VIEWED'; payload: { productId: string } }
   | { type: 'UPDATE_FAVORITE_CATEGORIES'; payload: { categories: string[] } }
-  
+
   // UI actions
   | { type: 'TOGGLE_MOBILE_MENU' }
   | { type: 'SET_MOBILE_MENU_OPEN'; payload: { isOpen: boolean } }
@@ -84,8 +84,11 @@ export type GlobalStateAction =
   | { type: 'REMOVE_NOTIFICATION'; payload: { id: string } }
   | { type: 'SET_LOADING'; payload: { isLoading: boolean } }
   | { type: 'SET_CART_LOADING'; payload: { isLoading: boolean } }
-  | { type: 'SET_CART_OPERATION'; payload: { productId: string; operation: 'adding' | 'removing' | 'updating' | null } }
-  
+  | {
+      type: 'SET_CART_OPERATION';
+      payload: { productId: string; operation: 'adding' | 'removing' | 'updating' | null };
+    }
+
   // Checkout actions
   | { type: 'SET_CHECKOUT_STEP'; payload: { step: CheckoutState['step'] } }
   | { type: 'SET_SHIPPING_ADDRESS'; payload: { address: Address } }
@@ -95,10 +98,13 @@ export type GlobalStateAction =
   | { type: 'SET_PAYMENT_REFERENCE'; payload: { reference: string } }
   | { type: 'SET_ORDER'; payload: { order: Order } }
   | { type: 'SET_CHECKOUT_PROCESSING'; payload: { isProcessing: boolean } }
-  | { type: 'SET_CHECKOUT_ERROR'; payload: { field: keyof CheckoutState['errors']; error: string | undefined } }
+  | {
+      type: 'SET_CHECKOUT_ERROR';
+      payload: { field: keyof CheckoutState['errors']; error: string | undefined };
+    }
   | { type: 'CLEAR_CHECKOUT_ERRORS' }
   | { type: 'RESET_CHECKOUT' }
-  
+
   // State hydration
   | { type: 'HYDRATE_STATE'; payload: { state: Partial<GlobalState> } }
   | { type: 'RESET_STATE' };
@@ -107,7 +113,7 @@ export type GlobalStateAction =
 export interface GlobalStateContextType {
   state: GlobalState;
   dispatch: React.Dispatch<GlobalStateAction>;
-  
+
   // Cart actions
   addToCart: (product: Product, quantity?: number) => void;
   removeFromCart: (productId: string) => void;
@@ -115,7 +121,7 @@ export interface GlobalStateContextType {
   clearCart: () => void;
   toggleCart: () => void;
   setCartOpen: (isOpen: boolean) => void;
-  
+
   // UI actions
   toggleMobileMenu: () => void;
   setMobileMenuOpen: (isOpen: boolean) => void;
@@ -125,15 +131,18 @@ export interface GlobalStateContextType {
   removeNotification: (id: string) => void;
   setLoading: (isLoading: boolean) => void;
   setCartLoading: (isLoading: boolean) => void;
-  setCartOperation: (productId: string, operation: 'adding' | 'removing' | 'updating' | null) => void;
-  
+  setCartOperation: (
+    productId: string,
+    operation: 'adding' | 'removing' | 'updating' | null,
+  ) => void;
+
   // Preferences actions
   updateFilters: (filters: FilterOptions) => void;
   updateSortBy: (sortBy: SortOption) => void;
   updateViewMode: (viewMode: ViewMode) => void;
   addToRecentlyViewed: (productId: string) => void;
   updateFavoriteCategories: (categories: string[]) => void;
-  
+
   // Checkout actions
   setCheckoutStep: (step: CheckoutState['step']) => void;
   setShippingAddress: (address: Address) => void;

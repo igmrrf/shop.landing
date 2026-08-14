@@ -1,4 +1,4 @@
-import { StorageAdapter, StorageInfo, StorageError } from './types';
+import { type StorageAdapter, StorageError, type StorageInfo } from './types';
 
 /**
  * localStorage storage adapter implementation
@@ -51,11 +51,7 @@ export class LocalStorageAdapter implements StorageAdapter {
       };
       return JSON.stringify(dataToStore);
     } catch (error) {
-      throw new StorageError(
-        'Failed to serialize data',
-        'UNKNOWN',
-        error as Error
-      );
+      throw new StorageError('Failed to serialize data', 'UNKNOWN', error as Error);
     }
   }
 
@@ -65,20 +61,16 @@ export class LocalStorageAdapter implements StorageAdapter {
   private deserialize<T>(serializedValue: string): T {
     try {
       const parsed = JSON.parse(serializedValue);
-      
+
       // Handle both new format (with metadata) and legacy format
       if (typeof parsed === 'object' && parsed !== null && 'value' in parsed) {
         return parsed.value;
       }
-      
+
       // Legacy format - return as is
       return parsed;
     } catch (error) {
-      throw new StorageError(
-        'Failed to deserialize data',
-        'CORRUPTED',
-        error as Error
-      );
+      throw new StorageError('Failed to deserialize data', 'CORRUPTED', error as Error);
     }
   }
 
@@ -87,7 +79,7 @@ export class LocalStorageAdapter implements StorageAdapter {
    */
   private getStorageUsage(): { used: number; total: number } {
     let used = 0;
-    
+
     try {
       // Calculate used space by iterating through all localStorage items
       for (let i = 0; i < localStorage.length; i++) {
@@ -108,7 +100,7 @@ export class LocalStorageAdapter implements StorageAdapter {
     // Most browsers have a 5-10MB limit for localStorage
     // We'll use 5MB as a conservative estimate
     const estimatedTotal = 5 * 1024 * 1024; // 5MB in bytes
-    
+
     return { used, total: estimatedTotal };
   }
 
@@ -118,11 +110,11 @@ export class LocalStorageAdapter implements StorageAdapter {
   private async cleanupStorage(): Promise<void> {
     try {
       const itemsToCleanup: Array<{ key: string; timestamp: number }> = [];
-      
+
       // Collect all items with our prefix and their timestamps
       for (let i = 0; i < localStorage.length; i++) {
         const key = localStorage.key(i);
-        if (key && key.startsWith(this.keyPrefix)) {
+        if (key?.startsWith(this.keyPrefix)) {
           try {
             const value = localStorage.getItem(key);
             if (value) {
@@ -142,8 +134,8 @@ export class LocalStorageAdapter implements StorageAdapter {
 
       // Remove oldest 25% of items
       const itemsToRemove = Math.ceil(itemsToCleanup.length * 0.25);
-      for (let i = 0; i < itemsToRemove && i < itemsToCleanup.length; i++) {
-        localStorage.removeItem(itemsToCleanup[i].key);
+      for (const item of itemsToCleanup.slice(0, itemsToRemove)) {
+        localStorage.removeItem(item.key);
       }
     } catch (error) {
       console.warn('Failed to cleanup localStorage:', error);
@@ -197,29 +189,26 @@ export class LocalStorageAdapter implements StorageAdapter {
         localStorage.setItem(fullKey, serializedValue);
       } catch (error) {
         // Check if it's a quota exceeded error
-        if (error instanceof DOMException && (
-          error.code === 22 || // QUOTA_EXCEEDED_ERR
-          error.code === 1014 || // NS_ERROR_DOM_QUOTA_REACHED (Firefox)
-          error.name === 'QuotaExceededError'
-        )) {
+        if (
+          error instanceof DOMException &&
+          (error.code === 22 || // QUOTA_EXCEEDED_ERR
+            error.code === 1014 || // NS_ERROR_DOM_QUOTA_REACHED (Firefox)
+            error.name === 'QuotaExceededError')
+        ) {
           // Try to cleanup and retry once
           await this.cleanupStorage();
-          
+
           try {
             localStorage.setItem(fullKey, serializedValue);
           } catch (retryError) {
             throw new StorageError(
               'Storage quota exceeded even after cleanup',
               'QUOTA_EXCEEDED',
-              retryError as Error
+              retryError as Error,
             );
           }
         } else {
-          throw new StorageError(
-            'Failed to store data',
-            'UNKNOWN',
-            error as Error
-          );
+          throw new StorageError('Failed to store data', 'UNKNOWN', error as Error);
         }
       }
 
@@ -257,15 +246,15 @@ export class LocalStorageAdapter implements StorageAdapter {
 
       // Remove all items with our prefix
       const keysToRemove: string[] = [];
-      
+
       for (let i = 0; i < localStorage.length; i++) {
         const key = localStorage.key(i);
-        if (key && key.startsWith(this.keyPrefix)) {
+        if (key?.startsWith(this.keyPrefix)) {
           keysToRemove.push(key);
         }
       }
 
-      keysToRemove.forEach(key => {
+      keysToRemove.forEach((key) => {
         localStorage.removeItem(key);
       });
     } catch (error) {
@@ -293,11 +282,7 @@ export class LocalStorageAdapter implements StorageAdapter {
         percentage,
       };
     } catch (error) {
-      throw new StorageError(
-        'Failed to get storage info',
-        'UNKNOWN',
-        error as Error
-      );
+      throw new StorageError('Failed to get storage info', 'UNKNOWN', error as Error);
     }
   }
 
@@ -311,10 +296,10 @@ export class LocalStorageAdapter implements StorageAdapter {
       }
 
       const keys: string[] = [];
-      
+
       for (let i = 0; i < localStorage.length; i++) {
         const key = localStorage.key(i);
-        if (key && key.startsWith(this.keyPrefix)) {
+        if (key?.startsWith(this.keyPrefix)) {
           // Remove prefix to return the original key
           keys.push(key.substring(this.keyPrefix.length));
         }
@@ -351,7 +336,7 @@ export class LocalStorageAdapter implements StorageAdapter {
 
       for (let i = 0; i < localStorage.length; i++) {
         const key = localStorage.key(i);
-        if (key && key.startsWith(this.keyPrefix)) {
+        if (key?.startsWith(this.keyPrefix)) {
           const value = localStorage.getItem(key);
           if (value) {
             itemCount++;

@@ -34,17 +34,13 @@ export default function OrderSummary() {
 
               {/* Product Details */}
               <div className="flex-1 min-w-0">
-                <h4 className="text-sm font-medium text-gray-900 truncate">
-                  {item.product.name}
-                </h4>
+                <h4 className="text-sm font-medium text-gray-900 truncate">{item.product.name}</h4>
                 <p className="text-xs text-gray-500 mt-1">
                   {item.product.brand} • {item.product.condition}
                 </p>
-                
+
                 <div className="flex items-center justify-between mt-2">
-                  <span className="text-sm text-gray-600">
-                    Qty: {item.quantity}
-                  </span>
+                  <span className="text-sm text-gray-600">Qty: {item.quantity}</span>
                   <span className="text-sm font-medium text-gray-900">
                     {formatPrice(item.product.price * item.quantity)}
                   </span>
@@ -86,8 +82,18 @@ export default function OrderSummary() {
         {/* Shipping Info */}
         <div className="mt-6 p-4 bg-green-50 border border-green-200 rounded-lg">
           <div className="flex items-start space-x-3">
-            <svg className="w-5 h-5 text-green-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+            <svg
+              className="w-5 h-5 text-green-400 mt-0.5 flex-shrink-0"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M5 13l4 4L19 7"
+              />
             </svg>
             <div className="flex-1">
               <h4 className="text-sm font-medium text-green-800">Free Shipping</h4>
@@ -101,8 +107,18 @@ export default function OrderSummary() {
         {/* Estimated Delivery */}
         <div className="mt-4 p-4 bg-blue-50 border border-blue-200 rounded-lg">
           <div className="flex items-start space-x-3">
-            <svg className="w-5 h-5 text-blue-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            <svg
+              className="w-5 h-5 text-blue-400 mt-0.5 flex-shrink-0"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+              />
             </svg>
             <div className="flex-1">
               <h4 className="text-sm font-medium text-blue-800">Estimated Delivery</h4>
@@ -116,7 +132,8 @@ export default function OrderSummary() {
         {/* Return Policy */}
         <div className="mt-4 text-xs text-gray-500">
           <p>
-            <span className="font-medium">Return Policy:</span> Items can be returned within 7 days of delivery in original condition.
+            <span className="font-medium">Return Policy:</span> Items can be returned within 7 days
+            of delivery in original condition.
           </p>
         </div>
       </div>

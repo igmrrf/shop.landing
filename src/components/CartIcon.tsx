@@ -9,11 +9,7 @@ interface CartIconProps {
   showBadge?: boolean;
 }
 
-export default function CartIcon({ 
-  className = '', 
-  onClick,
-  showBadge = true 
-}: CartIconProps) {
+export default function CartIcon({ className = '', onClick, showBadge = true }: CartIconProps) {
   const { state, toggleCart } = useGlobalState();
   const { cart } = state;
 
@@ -33,24 +29,24 @@ export default function CartIcon({
       className={cn(
         'relative p-2 text-gray-700 hover:text-gray-900 transition-colors',
         'focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-lg',
-        className
+        className,
       )}
       aria-label={`Shopping cart with ${cart.totalItems} items`}
       title={`Cart (${cart.totalItems} items)`}
     >
       {/* Cart Icon */}
-      <svg 
-        className="w-6 h-6" 
-        fill="none" 
-        stroke="currentColor" 
+      <svg
+        className="w-6 h-6"
+        fill="none"
+        stroke="currentColor"
         viewBox="0 0 24 24"
         aria-hidden="true"
       >
-        <path 
-          strokeLinecap="round" 
-          strokeLinejoin="round" 
-          strokeWidth={2} 
-          d="M16 11V7a4 4 0 00-8 0v4M5 9h14l-1 12H6L5 9z" 
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth={2}
+          d="M16 11V7a4 4 0 00-8 0v4M5 9h14l-1 12H6L5 9z"
         />
       </svg>
 
@@ -64,7 +60,7 @@ export default function CartIcon({
             'px-1.5 py-0.5',
             'animate-pulse',
             // Ensure badge is visible and properly positioned
-            'z-10 border-2 border-white'
+            'z-10 border-2 border-white',
           )}
           aria-label={`${cart.totalItems} items in cart`}
         >
@@ -79,11 +75,7 @@ export default function CartIcon({
 }
 
 // Alternative compact version for mobile
-export function CartIconCompact({ 
-  className = '', 
-  onClick,
-  showBadge = true 
-}: CartIconProps) {
+export function CartIconCompact({ className = '', onClick, showBadge = true }: CartIconProps) {
   const { state, toggleCart } = useGlobalState();
   const { cart } = state;
 
@@ -104,24 +96,24 @@ export function CartIconCompact({
         'relative p-1.5 text-gray-700 hover:text-gray-900 transition-colors',
         'focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-1 rounded-md',
         'min-h-[44px] min-w-[44px] flex items-center justify-center', // Touch-friendly size
-        className
+        className,
       )}
       aria-label={`Shopping cart with ${cart.totalItems} items`}
       title={`Cart (${cart.totalItems} items)`}
     >
       {/* Cart Icon - smaller for mobile */}
-      <svg 
-        className="w-5 h-5" 
-        fill="none" 
-        stroke="currentColor" 
+      <svg
+        className="w-5 h-5"
+        fill="none"
+        stroke="currentColor"
         viewBox="0 0 24 24"
         aria-hidden="true"
       >
-        <path 
-          strokeLinecap="round" 
-          strokeLinejoin="round" 
-          strokeWidth={2} 
-          d="M16 11V7a4 4 0 00-8 0v4M5 9h14l-1 12H6L5 9z" 
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth={2}
+          d="M16 11V7a4 4 0 00-8 0v4M5 9h14l-1 12H6L5 9z"
         />
       </svg>
 
@@ -134,7 +126,7 @@ export function CartIconCompact({
             'rounded-full flex items-center justify-center',
             'px-1 py-0.5',
             'animate-pulse',
-            'z-10 border border-white'
+            'z-10 border border-white',
           )}
           aria-label={`${cart.totalItems} items in cart`}
         >
@@ -146,11 +138,11 @@ export function CartIconCompact({
 }
 
 // Cart icon with text label (for desktop header)
-export function CartIconWithLabel({ 
-  className = '', 
+export function CartIconWithLabel({
+  className = '',
   onClick,
   showBadge = true,
-  label = 'Cart'
+  label = 'Cart',
 }: CartIconProps & { label?: string }) {
   const { state, toggleCart } = useGlobalState();
   const { cart } = state;
@@ -171,25 +163,25 @@ export function CartIconWithLabel({
       className={cn(
         'relative flex items-center space-x-2 p-2 text-gray-700 hover:text-gray-900 transition-colors',
         'focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-lg',
-        className
+        className,
       )}
       aria-label={`${label} with ${cart.totalItems} items`}
       title={`${label} (${cart.totalItems} items)`}
     >
       {/* Icon container */}
       <div className="relative">
-        <svg 
-          className="w-6 h-6" 
-          fill="none" 
-          stroke="currentColor" 
+        <svg
+          className="w-6 h-6"
+          fill="none"
+          stroke="currentColor"
           viewBox="0 0 24 24"
           aria-hidden="true"
         >
-          <path 
-            strokeLinecap="round" 
-            strokeLinejoin="round" 
-            strokeWidth={2} 
-            d="M16 11V7a4 4 0 00-8 0v4M5 9h14l-1 12H6L5 9z" 
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={2}
+            d="M16 11V7a4 4 0 00-8 0v4M5 9h14l-1 12H6L5 9z"
           />
         </svg>
 
@@ -202,7 +194,7 @@ export function CartIconWithLabel({
               'rounded-full flex items-center justify-center',
               'px-1.5 py-0.5',
               'animate-pulse',
-              'z-10 border-2 border-white'
+              'z-10 border-2 border-white',
             )}
             aria-label={`${cart.totalItems} items in cart`}
           >
@@ -212,9 +204,7 @@ export function CartIconWithLabel({
       </div>
 
       {/* Label */}
-      <span className="text-sm font-medium hidden sm:inline">
-        {label}
-      </span>
+      <span className="text-sm font-medium hidden sm:inline">{label}</span>
     </button>
   );
 }

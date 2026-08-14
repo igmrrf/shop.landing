@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState, useRef, useCallback, useEffect } from 'react';
+import type React from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 interface DualRangeSliderProps {
   min: number;
@@ -29,102 +30,120 @@ export default function DualRangeSlider({
   const minPercent = ((minValue - min) / (max - min)) * 100;
   const maxPercent = ((maxValue - min) / (max - min)) * 100;
 
-  const getValueFromPosition = useCallback((clientX: number) => {
-    if (!sliderRef.current) return min;
+  const getValueFromPosition = useCallback(
+    (clientX: number) => {
+      if (!sliderRef.current) return min;
 
-    const rect = sliderRef.current.getBoundingClientRect();
-    const percent = Math.max(0, Math.min(100, ((clientX - rect.left) / rect.width) * 100));
-    const rawValue = min + (percent / 100) * (max - min);
+      const rect = sliderRef.current.getBoundingClientRect();
+      const percent = Math.max(0, Math.min(100, ((clientX - rect.left) / rect.width) * 100));
+      const rawValue = min + (percent / 100) * (max - min);
 
-    // Round to nearest step
-    return Math.round(rawValue / step) * step;
-  }, [min, max, step]);
+      // Round to nearest step
+      return Math.round(rawValue / step) * step;
+    },
+    [min, max, step],
+  );
 
-  const handleMouseDown = useCallback((handle: 'min' | 'max') => (e: React.MouseEvent) => {
-    e.preventDefault();
-    setIsDragging(handle);
-  }, []);
+  const handleMouseDown = useCallback(
+    (handle: 'min' | 'max') => (e: React.MouseEvent) => {
+      e.preventDefault();
+      setIsDragging(handle);
+    },
+    [],
+  );
 
-  const handleMouseMove = useCallback((e: MouseEvent) => {
-    if (!isDragging) return;
+  const handleMouseMove = useCallback(
+    (e: MouseEvent) => {
+      if (!isDragging) return;
 
-    const newValue = getValueFromPosition(e.clientX);
+      const newValue = getValueFromPosition(e.clientX);
 
-    if (isDragging === 'min') {
-      // Min handle can't go above max value
-      const clampedValue = Math.min(newValue, maxValue);
-      if (clampedValue !== minValue) {
-        onChange([clampedValue, maxValue]);
+      if (isDragging === 'min') {
+        // Min handle can't go above max value
+        const clampedValue = Math.min(newValue, maxValue);
+        if (clampedValue !== minValue) {
+          onChange([clampedValue, maxValue]);
+        }
+      } else {
+        // Max handle can't go below min value
+        const clampedValue = Math.max(newValue, minValue);
+        if (clampedValue !== maxValue) {
+          onChange([minValue, clampedValue]);
+        }
       }
-    } else {
-      // Max handle can't go below min value
-      const clampedValue = Math.max(newValue, minValue);
-      if (clampedValue !== maxValue) {
-        onChange([minValue, clampedValue]);
-      }
-    }
-  }, [isDragging, minValue, maxValue, onChange, getValueFromPosition]);
+    },
+    [isDragging, minValue, maxValue, onChange, getValueFromPosition],
+  );
 
   const handleMouseUp = useCallback(() => {
     setIsDragging(null);
   }, []);
 
-  const handleTouchMove = useCallback((e: TouchEvent) => {
-    if (!isDragging) return;
+  const handleTouchMove = useCallback(
+    (e: TouchEvent) => {
+      if (!isDragging) return;
 
-    const touch = e.touches[0];
-    const newValue = getValueFromPosition(touch.clientX);
+      const touch = e.touches[0];
+      if (!touch) return;
+      const newValue = getValueFromPosition(touch.clientX);
 
-    if (isDragging === 'min') {
-      const clampedValue = Math.min(newValue, maxValue);
-      if (clampedValue !== minValue) {
-        onChange([clampedValue, maxValue]);
+      if (isDragging === 'min') {
+        const clampedValue = Math.min(newValue, maxValue);
+        if (clampedValue !== minValue) {
+          onChange([clampedValue, maxValue]);
+        }
+      } else {
+        const clampedValue = Math.max(newValue, minValue);
+        if (clampedValue !== maxValue) {
+          onChange([minValue, clampedValue]);
+        }
       }
-    } else {
-      const clampedValue = Math.max(newValue, minValue);
-      if (clampedValue !== maxValue) {
-        onChange([minValue, clampedValue]);
-      }
-    }
-  }, [isDragging, minValue, maxValue, onChange, getValueFromPosition]);
+    },
+    [isDragging, minValue, maxValue, onChange, getValueFromPosition],
+  );
 
   const handleTouchEnd = useCallback(() => {
     setIsDragging(null);
   }, []);
 
   // Handle track click
-  const handleTrackClick = useCallback((e: React.MouseEvent) => {
-    if (isDragging) return;
+  const handleTrackClick = useCallback(
+    (e: React.MouseEvent) => {
+      if (isDragging) return;
 
-    const newValue = getValueFromPosition(e.clientX);
-    const distanceToMin = Math.abs(newValue - minValue);
-    const distanceToMax = Math.abs(newValue - maxValue);
+      const newValue = getValueFromPosition(e.clientX);
+      const distanceToMin = Math.abs(newValue - minValue);
+      const distanceToMax = Math.abs(newValue - maxValue);
 
-    // Move the closest handle
-    if (distanceToMin <= distanceToMax) {
-      const clampedValue = Math.min(newValue, maxValue);
-      onChange([clampedValue, maxValue]);
-    } else {
-      const clampedValue = Math.max(newValue, minValue);
-      onChange([minValue, clampedValue]);
-    }
-  }, [minValue, maxValue, onChange, getValueFromPosition, isDragging]);
+      // Move the closest handle
+      if (distanceToMin <= distanceToMax) {
+        const clampedValue = Math.min(newValue, maxValue);
+        onChange([clampedValue, maxValue]);
+      } else {
+        const clampedValue = Math.max(newValue, minValue);
+        onChange([minValue, clampedValue]);
+      }
+    },
+    [minValue, maxValue, onChange, getValueFromPosition, isDragging],
+  );
 
   // Add event listeners
   useEffect(() => {
-    if (isDragging) {
-      document.addEventListener('mousemove', handleMouseMove);
-      document.addEventListener('mouseup', handleMouseUp);
-      document.addEventListener('touchmove', handleTouchMove);
-      document.addEventListener('touchend', handleTouchEnd);
-
-      return () => {
-        document.removeEventListener('mousemove', handleMouseMove);
-        document.removeEventListener('mouseup', handleMouseUp);
-        document.removeEventListener('touchmove', handleTouchMove);
-        document.removeEventListener('touchend', handleTouchEnd);
-      };
+    if (!isDragging) {
+      return undefined;
     }
+
+    document.addEventListener('mousemove', handleMouseMove);
+    document.addEventListener('mouseup', handleMouseUp);
+    document.addEventListener('touchmove', handleTouchMove);
+    document.addEventListener('touchend', handleTouchEnd);
+
+    return () => {
+      document.removeEventListener('mousemove', handleMouseMove);
+      document.removeEventListener('mouseup', handleMouseUp);
+      document.removeEventListener('touchmove', handleTouchMove);
+      document.removeEventListener('touchend', handleTouchEnd);
+    };
   }, [isDragging, handleMouseMove, handleMouseUp, handleTouchMove, handleTouchEnd]);
 
   return (

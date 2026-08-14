@@ -1,8 +1,8 @@
 // WARNING: remove - This hook is not used anywhere in the codebase
-import { useCallback, useEffect } from 'react';
-import { FilterOptions } from '@/lib/types';
+import { useCallback } from 'react';
 import { useGlobalState } from '@/lib/store';
-import { SortOption } from '@/lib/store/types';
+import type { SortOption } from '@/lib/store/types';
+import type { FilterOptions } from '@/lib/types';
 
 /**
  * Hook for managing filter preferences with global state integration
@@ -15,14 +15,20 @@ export function useFilterPreferences() {
   const currentSortBy = state.userPreferences.sortBy;
 
   // Update filters in both local and global state
-  const setFilters = useCallback((filters: FilterOptions) => {
-    updateFilters(filters);
-  }, [updateFilters]);
+  const setFilters = useCallback(
+    (filters: FilterOptions) => {
+      updateFilters(filters);
+    },
+    [updateFilters],
+  );
 
   // Update sort by in both local and global state
-  const setSortBy = useCallback((sortBy: SortOption) => {
-    updateSortBy(sortBy);
-  }, [updateSortBy]);
+  const setSortBy = useCallback(
+    (sortBy: SortOption) => {
+      updateSortBy(sortBy);
+    },
+    [updateSortBy],
+  );
 
   // Clear filters to default state
   const clearFilters = useCallback(() => {
@@ -51,13 +57,13 @@ export function useFilterPreferences() {
     // Current state
     filters: currentFilters,
     sortBy: currentSortBy,
-    
+
     // Actions
     setFilters,
     setSortBy,
     clearFilters,
     clearAllPreferences,
-    
+
     // State info
     isHydrated: state !== undefined, // Simple check if state is loaded
   };

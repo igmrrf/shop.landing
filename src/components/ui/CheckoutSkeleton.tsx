@@ -1,7 +1,7 @@
-"use client";
+'use client';
 
-import React from "react";
-import { Skeleton } from "./Skeleton";
+import React from 'react';
+import { Skeleton } from './Skeleton';
 
 // Checkout Form Skeleton
 export function CheckoutFormSkeleton() {
@@ -280,23 +280,22 @@ export function CheckoutProgressIndicator({
   currentStep,
   isProcessing = false,
 }: {
-  currentStep: "shipping" | "payment" | "confirmation";
+  currentStep: 'shipping' | 'payment' | 'confirmation';
   isProcessing?: boolean;
 }) {
   const steps = [
-    { key: "shipping", label: "Shipping", number: 1 },
-    { key: "payment", label: "Payment", number: 2 },
-    { key: "confirmation", label: "Confirmation", number: 3 },
+    { key: 'shipping', label: 'Shipping', number: 1 },
+    { key: 'payment', label: 'Payment', number: 2 },
+    { key: 'confirmation', label: 'Confirmation', number: 3 },
   ];
 
   const getStepStatus = (stepKey: string) => {
     const stepIndex = steps.findIndex((s) => s.key === stepKey);
     const currentIndex = steps.findIndex((s) => s.key === currentStep);
 
-    if (stepIndex < currentIndex) return "completed";
-    if (stepIndex === currentIndex)
-      return isProcessing ? "processing" : "current";
-    return "upcoming";
+    if (stepIndex < currentIndex) return 'completed';
+    if (stepIndex === currentIndex) return isProcessing ? 'processing' : 'current';
+    return 'upcoming';
   };
 
   return (
@@ -310,20 +309,15 @@ export function CheckoutProgressIndicator({
               <div className="flex items-center space-x-2">
                 <div
                   className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium transition-colors ${
-                    status === "completed"
-                      ? "bg-green-100 text-green-600"
-                      : status === "current" || status === "processing"
-                        ? "bg-primary-accent text-primary"
-                        : "bg-gray-100 text-gray-400"
+                    status === 'completed'
+                      ? 'bg-green-100 text-green-600'
+                      : status === 'current' || status === 'processing'
+                        ? 'bg-primary-accent text-primary'
+                        : 'bg-gray-100 text-gray-400'
                   }`}
                 >
-                  {status === "completed" ? (
-                    <svg
-                      className="w-4 h-4"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
+                  {status === 'completed' ? (
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <title>completed step</title>
                       <path
                         strokeLinecap="round"
@@ -332,12 +326,8 @@ export function CheckoutProgressIndicator({
                         d="M5 13l4 4L19 7"
                       />
                     </svg>
-                  ) : status === "processing" ? (
-                    <svg
-                      className="w-4 h-4 animate-spin"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                    >
+                  ) : status === 'processing' ? (
+                    <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
                       <title>step</title>
                       <circle
                         className="opacity-25"
@@ -359,27 +349,25 @@ export function CheckoutProgressIndicator({
                 </div>
                 <span
                   className={`text-sm hidden sm:flex font-medium transition-colors ${
-                    status === "completed" ||
-                    status === "current" ||
-                    status === "processing"
-                      ? "text-gray-900"
-                      : "text-gray-400"
+                    status === 'completed' || status === 'current' || status === 'processing'
+                      ? 'text-gray-900'
+                      : 'text-gray-400'
                   }`}
                 >
                   {step.label}
                 </span>
               </div>
 
-              {index < steps.length - 1 && (
+              {index < steps.length - 1 && steps[index + 1] && (
                 <div
                   className={`flex-1 h-0.5 mx-4 transition-colors ${
-                    getStepStatus(steps[index + 1].key) === "completed" ||
+                    getStepStatus(steps[index + 1]?.key || '') === 'completed' ||
                     (
-                      status === "completed" &&
-                        getStepStatus(steps[index + 1].key) === "current"
+                      status === 'completed' &&
+                        getStepStatus(steps[index + 1]?.key || '') === 'current'
                     )
-                      ? "bg-primary"
-                      : "bg-gray-200"
+                      ? 'bg-primary'
+                      : 'bg-gray-200'
                   }`}
                   aria-hidden="true"
                 />
@@ -395,7 +383,7 @@ export function CheckoutProgressIndicator({
 // Loading Overlay for Checkout Actions
 export function CheckoutLoadingOverlay({
   isVisible,
-  message = "Processing...",
+  message = 'Processing...',
   children,
 }: {
   isVisible: boolean;
@@ -440,4 +428,3 @@ export function CheckoutLoadingOverlay({
     </div>
   );
 }
-
