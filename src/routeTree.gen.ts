@@ -8,68 +8,178 @@
 // You should NOT make any changes in this file as it will be overwritten.
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
-import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as AdminRouteImport } from './routes/admin'
-import { Route as AdminIndexRouteImport } from './routes/admin/index'
-import { Route as AdminStatsRouteImport } from './routes/admin/stats'
-import { Route as CheckoutIndexRouteImport } from './routes/checkout.index'
-import { Route as CheckoutSuccessRouteImport } from './routes/checkout.success'
-import { Route as ProductIdRouteImport } from './routes/product.$id'
-import { Route as AdminOrdersIndexRouteImport } from './routes/admin/orders.index'
-import { Route as AdminOrdersIdRouteImport } from './routes/admin/orders.$id'
-import { Route as AdminProductsIdEditRouteImport } from './routes/admin/products.$id.edit'
+// Import Routes
 
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminRoute = AdminRouteImport.update({
+import { Route as rootRoute } from './routes/__root'
+import { Route as AdminImport } from './routes/admin'
+import { Route as IndexImport } from './routes/index'
+import { Route as CheckoutIndexImport } from './routes/checkout.index'
+import { Route as AdminIndexImport } from './routes/admin/index'
+import { Route as ProductIdImport } from './routes/product.$id'
+import { Route as CheckoutSuccessImport } from './routes/checkout.success'
+import { Route as AdminStatsImport } from './routes/admin/stats'
+import { Route as AdminOrdersIndexImport } from './routes/admin/orders.index'
+import { Route as AdminOrdersIdImport } from './routes/admin/orders.$id'
+import { Route as AdminProductsIdEditImport } from './routes/admin/products.$id.edit'
+
+// Create/Update Routes
+
+const AdminRoute = AdminImport.update({
   id: '/admin',
   path: '/admin',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => rootRoute,
 } as any)
-const AdminIndexRoute = AdminIndexRouteImport.update({
+
+const IndexRoute = IndexImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => rootRoute,
+} as any)
+
+const CheckoutIndexRoute = CheckoutIndexImport.update({
+  id: '/checkout/',
+  path: '/checkout/',
+  getParentRoute: () => rootRoute,
+} as any)
+
+const AdminIndexRoute = AdminIndexImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => AdminRoute,
 } as any)
-const AdminStatsRoute = AdminStatsRouteImport.update({
+
+const ProductIdRoute = ProductIdImport.update({
+  id: '/product/$id',
+  path: '/product/$id',
+  getParentRoute: () => rootRoute,
+} as any)
+
+const CheckoutSuccessRoute = CheckoutSuccessImport.update({
+  id: '/checkout/success',
+  path: '/checkout/success',
+  getParentRoute: () => rootRoute,
+} as any)
+
+const AdminStatsRoute = AdminStatsImport.update({
   id: '/stats',
   path: '/stats',
   getParentRoute: () => AdminRoute,
 } as any)
-const CheckoutIndexRoute = CheckoutIndexRouteImport.update({
-  id: '/checkout/',
-  path: '/checkout/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CheckoutSuccessRoute = CheckoutSuccessRouteImport.update({
-  id: '/checkout/success',
-  path: '/checkout/success',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ProductIdRoute = ProductIdRouteImport.update({
-  id: '/product/$id',
-  path: '/product/$id',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminOrdersIndexRoute = AdminOrdersIndexRouteImport.update({
+
+const AdminOrdersIndexRoute = AdminOrdersIndexImport.update({
   id: '/orders/',
   path: '/orders/',
   getParentRoute: () => AdminRoute,
 } as any)
-const AdminOrdersIdRoute = AdminOrdersIdRouteImport.update({
+
+const AdminOrdersIdRoute = AdminOrdersIdImport.update({
   id: '/orders/$id',
   path: '/orders/$id',
   getParentRoute: () => AdminRoute,
 } as any)
-const AdminProductsIdEditRoute = AdminProductsIdEditRouteImport.update({
+
+const AdminProductsIdEditRoute = AdminProductsIdEditImport.update({
   id: '/products/$id/edit',
   path: '/products/$id/edit',
   getParentRoute: () => AdminRoute,
 } as any)
+
+// Populate the FileRoutesByPath interface
+
+declare module '@tanstack/react-router' {
+  interface FileRoutesByPath {
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexImport
+      parentRoute: typeof rootRoute
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminImport
+      parentRoute: typeof rootRoute
+    }
+    '/admin/stats': {
+      id: '/admin/stats'
+      path: '/stats'
+      fullPath: '/admin/stats'
+      preLoaderRoute: typeof AdminStatsImport
+      parentRoute: typeof AdminImport
+    }
+    '/checkout/success': {
+      id: '/checkout/success'
+      path: '/checkout/success'
+      fullPath: '/checkout/success'
+      preLoaderRoute: typeof CheckoutSuccessImport
+      parentRoute: typeof rootRoute
+    }
+    '/product/$id': {
+      id: '/product/$id'
+      path: '/product/$id'
+      fullPath: '/product/$id'
+      preLoaderRoute: typeof ProductIdImport
+      parentRoute: typeof rootRoute
+    }
+    '/admin/': {
+      id: '/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexImport
+      parentRoute: typeof AdminImport
+    }
+    '/checkout/': {
+      id: '/checkout/'
+      path: '/checkout'
+      fullPath: '/checkout'
+      preLoaderRoute: typeof CheckoutIndexImport
+      parentRoute: typeof rootRoute
+    }
+    '/admin/orders/$id': {
+      id: '/admin/orders/$id'
+      path: '/orders/$id'
+      fullPath: '/admin/orders/$id'
+      preLoaderRoute: typeof AdminOrdersIdImport
+      parentRoute: typeof AdminImport
+    }
+    '/admin/orders/': {
+      id: '/admin/orders/'
+      path: '/orders'
+      fullPath: '/admin/orders'
+      preLoaderRoute: typeof AdminOrdersIndexImport
+      parentRoute: typeof AdminImport
+    }
+    '/admin/products/$id/edit': {
+      id: '/admin/products/$id/edit'
+      path: '/products/$id/edit'
+      fullPath: '/admin/products/$id/edit'
+      preLoaderRoute: typeof AdminProductsIdEditImport
+      parentRoute: typeof AdminImport
+    }
+  }
+}
+
+// Create and export the route tree
+
+interface AdminRouteChildren {
+  AdminStatsRoute: typeof AdminStatsRoute
+  AdminIndexRoute: typeof AdminIndexRoute
+  AdminOrdersIdRoute: typeof AdminOrdersIdRoute
+  AdminOrdersIndexRoute: typeof AdminOrdersIndexRoute
+  AdminProductsIdEditRoute: typeof AdminProductsIdEditRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminStatsRoute: AdminStatsRoute,
+  AdminIndexRoute: AdminIndexRoute,
+  AdminOrdersIdRoute: AdminOrdersIdRoute,
+  AdminOrdersIndexRoute: AdminOrdersIndexRoute,
+  AdminProductsIdEditRoute: AdminProductsIdEditRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -78,11 +188,12 @@ export interface FileRoutesByFullPath {
   '/checkout/success': typeof CheckoutSuccessRoute
   '/product/$id': typeof ProductIdRoute
   '/admin/': typeof AdminIndexRoute
-  '/checkout/': typeof CheckoutIndexRoute
+  '/checkout': typeof CheckoutIndexRoute
   '/admin/orders/$id': typeof AdminOrdersIdRoute
-  '/admin/orders/': typeof AdminOrdersIndexRoute
+  '/admin/orders': typeof AdminOrdersIndexRoute
   '/admin/products/$id/edit': typeof AdminProductsIdEditRoute
 }
+
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin/stats': typeof AdminStatsRoute
@@ -94,8 +205,9 @@ export interface FileRoutesByTo {
   '/admin/orders': typeof AdminOrdersIndexRoute
   '/admin/products/$id/edit': typeof AdminProductsIdEditRoute
 }
+
 export interface FileRoutesById {
-  __root__: typeof rootRouteImport
+  __root__: typeof rootRoute
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
   '/admin/stats': typeof AdminStatsRoute
@@ -107,6 +219,7 @@ export interface FileRoutesById {
   '/admin/orders/': typeof AdminOrdersIndexRoute
   '/admin/products/$id/edit': typeof AdminProductsIdEditRoute
 }
+
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
@@ -116,9 +229,9 @@ export interface FileRouteTypes {
     | '/checkout/success'
     | '/product/$id'
     | '/admin/'
-    | '/checkout/'
+    | '/checkout'
     | '/admin/orders/$id'
-    | '/admin/orders/'
+    | '/admin/orders'
     | '/admin/products/$id/edit'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -145,6 +258,7 @@ export interface FileRouteTypes {
     | '/admin/products/$id/edit'
   fileRoutesById: FileRoutesById
 }
+
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRouteWithChildren
@@ -153,99 +267,6 @@ export interface RootRouteChildren {
   CheckoutIndexRoute: typeof CheckoutIndexRoute
 }
 
-declare module '@tanstack/react-router' {
-  interface FileRoutesByPath {
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin': {
-      id: '/admin'
-      path: '/admin'
-      fullPath: '/admin'
-      preLoaderRoute: typeof AdminRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin/': {
-      id: '/admin/'
-      path: '/'
-      fullPath: '/admin/'
-      preLoaderRoute: typeof AdminIndexRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/stats': {
-      id: '/admin/stats'
-      path: '/stats'
-      fullPath: '/admin/stats'
-      preLoaderRoute: typeof AdminStatsRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/checkout/': {
-      id: '/checkout/'
-      path: '/checkout'
-      fullPath: '/checkout/'
-      preLoaderRoute: typeof CheckoutIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/checkout/success': {
-      id: '/checkout/success'
-      path: '/checkout/success'
-      fullPath: '/checkout/success'
-      preLoaderRoute: typeof CheckoutSuccessRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/product/$id': {
-      id: '/product/$id'
-      path: '/product/$id'
-      fullPath: '/product/$id'
-      preLoaderRoute: typeof ProductIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin/orders/': {
-      id: '/admin/orders/'
-      path: '/orders'
-      fullPath: '/admin/orders/'
-      preLoaderRoute: typeof AdminOrdersIndexRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/orders/$id': {
-      id: '/admin/orders/$id'
-      path: '/orders/$id'
-      fullPath: '/admin/orders/$id'
-      preLoaderRoute: typeof AdminOrdersIdRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/products/$id/edit': {
-      id: '/admin/products/$id/edit'
-      path: '/products/$id/edit'
-      fullPath: '/admin/products/$id/edit'
-      preLoaderRoute: typeof AdminProductsIdEditRouteImport
-      parentRoute: typeof AdminRoute
-    }
-  }
-}
-
-interface AdminRouteChildren {
-  AdminStatsRoute: typeof AdminStatsRoute
-  AdminIndexRoute: typeof AdminIndexRoute
-  AdminOrdersIdRoute: typeof AdminOrdersIdRoute
-  AdminOrdersIndexRoute: typeof AdminOrdersIndexRoute
-  AdminProductsIdEditRoute: typeof AdminProductsIdEditRoute
-}
-
-const AdminRouteChildren: AdminRouteChildren = {
-  AdminStatsRoute: AdminStatsRoute,
-  AdminIndexRoute: AdminIndexRoute,
-  AdminOrdersIdRoute: AdminOrdersIdRoute,
-  AdminOrdersIndexRoute: AdminOrdersIndexRoute,
-  AdminProductsIdEditRoute: AdminProductsIdEditRoute,
-}
-
-const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
-
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRouteWithChildren,
@@ -253,6 +274,66 @@ const rootRouteChildren: RootRouteChildren = {
   ProductIdRoute: ProductIdRoute,
   CheckoutIndexRoute: CheckoutIndexRoute,
 }
-export const routeTree = rootRouteImport
+
+export const routeTree = rootRoute
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+/* ROUTE_MANIFEST_START
+{
+  "routes": {
+    "__root__": {
+      "filePath": "__root.tsx",
+      "children": [
+        "/",
+        "/admin",
+        "/checkout/success",
+        "/product/$id",
+        "/checkout/"
+      ]
+    },
+    "/": {
+      "filePath": "index.tsx"
+    },
+    "/admin": {
+      "filePath": "admin.tsx",
+      "children": [
+        "/admin/stats",
+        "/admin/",
+        "/admin/orders/$id",
+        "/admin/orders/",
+        "/admin/products/$id/edit"
+      ]
+    },
+    "/admin/stats": {
+      "filePath": "admin/stats.tsx",
+      "parent": "/admin"
+    },
+    "/checkout/success": {
+      "filePath": "checkout.success.tsx"
+    },
+    "/product/$id": {
+      "filePath": "product.$id.tsx"
+    },
+    "/admin/": {
+      "filePath": "admin/index.tsx",
+      "parent": "/admin"
+    },
+    "/checkout/": {
+      "filePath": "checkout.index.tsx"
+    },
+    "/admin/orders/$id": {
+      "filePath": "admin/orders.$id.tsx",
+      "parent": "/admin"
+    },
+    "/admin/orders/": {
+      "filePath": "admin/orders.index.tsx",
+      "parent": "/admin"
+    },
+    "/admin/products/$id/edit": {
+      "filePath": "admin/products.$id.edit.tsx",
+      "parent": "/admin"
+    }
+  }
+}
+ROUTE_MANIFEST_END */

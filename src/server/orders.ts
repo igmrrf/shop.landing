@@ -1,4 +1,4 @@
-import { createServerFn } from '@tanstack/start-client-core';
+import { createServerFn } from '@tanstack/react-start';
 import type { Order } from '@/lib/types';
 
 // In-memory or database order mock storage

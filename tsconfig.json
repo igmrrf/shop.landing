@@ -28,12 +28,13 @@
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
     "noEmit": true,
+    "types": ["node", "vite/client"],
     "paths": {
       "@/*": ["./src/*"]
     },
     "allowJs": true,
     "incremental": true
   },
-  "include": ["src/**/*", "app.config.ts", "drizzle.config.ts", "scripts/**/*"],
+  "include": ["src/**/*", "vite.config.ts", "drizzle.config.ts", "scripts/**/*"],
   "exclude": ["node_modules", "dist", "build", ".vinxi", "**/*.test.ts", "**/*.test.tsx"]
 }

@@ -1,4 +1,4 @@
-import { createServerFn } from '@tanstack/start-client-core';
+import { createServerFn } from '@tanstack/react-start';
 import type { Address, Order, OrderItem } from '@/lib/types';
 import { verifyPayment } from '@/lib/utils/paystack';
 

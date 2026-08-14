@@ -1,4 +1,4 @@
-import { createServerFn } from '@tanstack/start-client-core';
+import { createServerFn } from '@tanstack/react-start';
 import { getDatabaseStats } from '@/lib/data';
 
 export const fetchAdminStatsServer = createServerFn({ method: 'GET' }).handler(async () => {
