@@ -11,6 +11,9 @@ export default defineConfig({
     }),
     tailwindcss(),
     tanstackStart({
+      server: {
+        preset: 'vercel',
+      },
       srcDirectory: './src',
       router: {
         routesDirectory: './routes',

@@ -1,3 +1,4 @@
+import { useNavigate } from '@tanstack/react-router';
 import { useGlobalState } from '@/lib/store/context';
 import { formatPrice } from '@/lib/utils';
 import CartWhatsAppCTA from './CartWhatsAppCTA';
@@ -208,6 +209,7 @@ function EmptyCartState() {
 }
 
 export default function CartSidebar({ isOpen, onClose }: CartSidebarProps) {
+  const navigate = useNavigate();
   const { state, removeFromCart, updateCartItemQuantity, clearCart } = useGlobalState();
   const { cart, ui } = state;
   const isCartLoading = ui.cartLoading;
@@ -355,7 +357,8 @@ export default function CartSidebar({ isOpen, onClose }: CartSidebarProps) {
                       }
 
                       // Navigate to checkout
-                      window.location.href = '/checkout';
+                      navigate({ to: '/checkout' });
+                      onClose();
                     }}
                     disabled={cart.items.some((item) => !item.product.inStock)}
                     className="w-full bg-primary text-white py-3 px-4 rounded-lg font-medium hover:bg-primary-dark focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"

@@ -12,6 +12,7 @@
     "format": "biome format --write .",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:e2e": "playwright test",
     "setup-db": "tsx --env-file=.env.local --env-file=.env scripts/setup-database.ts",
     "migrate-demo-data": "tsx --env-file=.env.local --env-file=.env scripts/migrate-demo-data.ts",
     "check-migration": "tsx --env-file=.env.local --env-file=.env scripts/check-migration.ts",
@@ -45,6 +46,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.5.8",
+    "@playwright/test": "^1.62.1",
     "@tailwindcss/postcss": "^4",
     "@tailwindcss/vite": "^4.3.3",
     "@tanstack/react-router-devtools": "^1.167.1",
