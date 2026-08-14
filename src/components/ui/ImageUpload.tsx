@@ -63,13 +63,14 @@ export default function ImageUpload({ images, onChange, error, maxImages = 5 }: 
     setUrlErrors(shiftedErrors);
   };
 
-  const handleUploadComplete = (index: number, res: any[]) => {
-    if (res && res.length > 0) {
+  const handleUploadComplete = (index: number, res: Array<{ url: string }>) => {
+    const firstUploaded = res?.[0];
+    if (firstUploaded) {
       const newImages = [...images];
 
       // If uploading to an empty slot, fill that slot
       if (index < newImages.length && !newImages[index]) {
-        newImages[index] = res[0].url;
+        newImages[index] = firstUploaded.url;
 
         // If there are more uploaded files, add them to the end
         if (res.length > 1) {

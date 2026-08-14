@@ -247,15 +247,17 @@ export function sortProducts(
 /**
  * Debounce function for search input
  */
-export function debounce<T extends (...args: any[]) => any>(
-  func: T,
+export function debounce<Args extends unknown[]>(
+  func: (...args: Args) => void | Promise<void>,
   wait: number,
-): (...args: Parameters<T>) => void {
+): (...args: Args) => void {
   let timeout: NodeJS.Timeout;
 
-  return (...args: Parameters<T>) => {
+  return (...args: Args) => {
     clearTimeout(timeout);
-    timeout = setTimeout(() => func(...args), wait);
+    timeout = setTimeout(() => {
+      void func(...args);
+    }, wait);
   };
 }
 
@@ -345,6 +347,7 @@ export function generateSlugFromId(id: string): string {
 /**
  * Generate product slug from name and specifications
  */
+export function generateProductSlug(product: Product): string;
 export function generateProductSlug(
   name: string,
   brand: string,
@@ -352,10 +355,8 @@ export function generateProductSlug(
 ): string;
 
 /**
- * Generate product slug from Product object
+ * Generate SEO-friendly URL slug for products
  */
-export function generateProductSlug(product: Product): string;
-
 export function generateProductSlug(
   nameOrProduct: string | Product,
   brand?: string,
@@ -369,8 +370,8 @@ export function generateProductSlug(
 
   // Handle individual parameters
   const name = nameOrProduct as string;
-  const productBrand = brand!;
-  const productSpecs = specifications!;
+  const productBrand = brand ?? '';
+  const productSpecs = specifications ?? {};
 
   // Get key specifications for slug generation
   const storage = productSpecs.Storage || productSpecs.Memory || '';

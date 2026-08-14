@@ -5,21 +5,24 @@ import { storageManager } from './storage-manager';
 /**
  * Debounce utility for storage operations
  */
-function useDebounce<T extends (...args: any[]) => any>(callback: T, delay: number): T {
+function useDebounce<Args extends unknown[]>(
+  callback: (...args: Args) => void | Promise<void>,
+  delay: number,
+): (...args: Args) => void {
   const timeoutRef = useRef<NodeJS.Timeout | undefined>(undefined);
 
   return useCallback(
-    (...args: Parameters<T>) => {
+    (...args: Args) => {
       if (timeoutRef.current) {
         clearTimeout(timeoutRef.current);
       }
 
       timeoutRef.current = setTimeout(() => {
-        callback(...args);
+        void callback(...args);
       }, delay);
     },
     [callback, delay],
-  ) as T;
+  );
 }
 
 /**

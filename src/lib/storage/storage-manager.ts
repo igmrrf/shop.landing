@@ -212,30 +212,34 @@ export class StorageManager {
   /**
    * Validate cart state structure
    */
-  private isValidCartState(data: any): data is GlobalState['cart'] {
+  private isValidCartState(data: unknown): data is GlobalState['cart'] {
+    if (!data || typeof data !== 'object') {
+      return false;
+    }
+    const candidate = data as Record<string, unknown>;
     return (
-      data &&
-      typeof data === 'object' &&
-      Array.isArray(data.items) &&
-      typeof data.totalItems === 'number' &&
-      typeof data.totalPrice === 'number' &&
-      typeof data.isOpen === 'boolean'
+      Array.isArray(candidate.items) &&
+      typeof candidate.totalItems === 'number' &&
+      typeof candidate.totalPrice === 'number' &&
+      typeof candidate.isOpen === 'boolean'
     );
   }
 
   /**
    * Validate user preferences state structure
    */
-  private isValidUserPreferencesState(data: any): data is GlobalState['userPreferences'] {
+  private isValidUserPreferencesState(data: unknown): data is GlobalState['userPreferences'] {
+    if (!data || typeof data !== 'object') {
+      return false;
+    }
+    const candidate = data as Record<string, unknown>;
     return (
-      data &&
-      typeof data === 'object' &&
-      data.filters &&
-      typeof data.filters === 'object' &&
-      typeof data.sortBy === 'string' &&
-      typeof data.viewMode === 'string' &&
-      Array.isArray(data.recentlyViewed) &&
-      Array.isArray(data.favoriteCategories)
+      candidate.filters !== null &&
+      typeof candidate.filters === 'object' &&
+      typeof candidate.sortBy === 'string' &&
+      typeof candidate.viewMode === 'string' &&
+      Array.isArray(candidate.recentlyViewed) &&
+      Array.isArray(candidate.favoriteCategories)
     );
   }
 

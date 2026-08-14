@@ -17,7 +17,7 @@ export interface PaystackInlineOptions {
   ref?: string;
   currency?: string;
   channels?: string[];
-  metadata?: Record<string, any>;
+  metadata?: Record<string, unknown>;
   callback?: (response: PaystackResponse) => void;
   onClose?: () => void;
 }
@@ -50,7 +50,7 @@ export interface PaymentInitData {
   reference?: string;
   currency?: string;
   channels?: string[];
-  metadata?: Record<string, any>;
+  metadata?: Record<string, unknown>;
   callback_url?: string;
 }
 
@@ -71,7 +71,7 @@ export interface PaymentVerificationResponse {
     channel: string;
     currency: string;
     ip_address: string;
-    metadata: Record<string, any>;
+    metadata: Record<string, unknown>;
     fees: number;
     customer: {
       id: number;
@@ -98,8 +98,14 @@ export interface PaymentVerificationResponse {
 // Generate unique payment reference
 export const generatePaymentReference = (prefix: string = 'PAY'): string => {
   const timestamp = Date.now();
-  const random = Math.random().toString(36).substring(2, 8).toUpperCase();
-  return `${prefix}_${timestamp}_${random}`;
+  const randomStr = Math.random().toString(36).substring(2, 8).toUpperCase();
+  return `${prefix}_${timestamp}_${randomStr}`;
+};
+
+// Convert USD to Kobo (assuming fixed exchange rate for demo, in production use real rate)
+export const convertUsdToKobo = (usdAmount: number, exchangeRate: number = 1500): number => {
+  const ngnAmount = usdAmount * exchangeRate;
+  return Math.round(ngnAmount * 100);
 };
 
 // Convert amount to kobo (Paystack uses kobo for NGN)
@@ -112,7 +118,86 @@ export const convertFromKobo = (amount: number): number => {
   return amount / 100;
 };
 
-// Initialize payment with Paystack
+// Convert Kobo to NGN
+export const convertKoboToNgn = (koboAmount: number): number => {
+  return koboAmount / 100;
+};
+
+// Format currency for display
+export const formatNgn = (amount: number): string => {
+  return new Intl.NumberFormat('en-NG', {
+    style: 'currency',
+    currency: 'NGN',
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
+  }).format(amount);
+};
+
+export const formatCurrency = (amount: number, currency: string = 'NGN'): string => {
+  return new Intl.NumberFormat('en-NG', {
+    style: 'currency',
+    currency,
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
+  }).format(amount);
+};
+
+// Validate payment amount
+export const validatePaymentAmount = (
+  amount: number,
+): {
+  isValid: boolean;
+  error?: string;
+} => {
+  if (typeof amount !== 'number' || Number.isNaN(amount)) {
+    return { isValid: false, error: 'Invalid payment amount' };
+  }
+
+  if (amount <= 0) {
+    return { isValid: false, error: 'Payment amount must be greater than 0' };
+  }
+
+  // Minimum amount for Paystack is 100 kobo (1 NGN)
+  if (amount < 100) {
+    return { isValid: false, error: 'Payment amount must be at least 1 NGN' };
+  }
+
+  // Maximum amount check
+  if (amount > 100000000) {
+    return { isValid: false, error: 'Payment amount exceeds maximum limit' };
+  }
+
+  return { isValid: true };
+};
+
+// Load Paystack inline script dynamically
+export const loadPaystackScript = (): Promise<boolean> => {
+  return new Promise((resolve) => {
+    if (typeof window !== 'undefined' && window.PaystackPop) {
+      resolve(true);
+      return;
+    }
+
+    const existingScript = document.getElementById('paystack-inline-js');
+    if (existingScript) {
+      existingScript.addEventListener('load', () => resolve(true));
+      existingScript.addEventListener('error', () => resolve(false));
+      return;
+    }
+
+    const script = document.createElement('script');
+    script.id = 'paystack-inline-js';
+    script.src = 'https://js.paystack.co/v1/inline.js';
+    script.async = true;
+
+    script.onload = () => resolve(true);
+    script.onerror = () => resolve(false);
+
+    document.head.appendChild(script);
+  });
+};
+
+// Initialize payment with Paystack server-to-server
 export const initializePayment = async (
   data: PaymentInitData,
 ): Promise<{
@@ -156,7 +241,7 @@ export const initializePayment = async (
   }
 };
 
-// Verify payment with Paystack
+// Verify payment with Paystack server-to-server
 export const verifyPayment = async (reference: string): Promise<PaymentVerificationResponse> => {
   try {
     const response = await fetch(`${paystackConfig.baseUrl}/transaction/verify/${reference}`, {
@@ -180,59 +265,26 @@ export const verifyPayment = async (reference: string): Promise<PaymentVerificat
   }
 };
 
-// Load Paystack inline script
-export const loadPaystackScript = (): Promise<void> => {
-  return new Promise((resolve, reject) => {
-    // Check if script is already loaded
-    if (window.PaystackPop) {
-      resolve();
-      return;
-    }
-
-    // Check if script tag already exists
-    const existingScript = document.getElementById('paystack-inline-js');
-    if (existingScript) {
-      existingScript.addEventListener('load', () => resolve());
-      existingScript.addEventListener('error', () =>
-        reject(new Error('Failed to load Paystack script')),
-      );
-      return;
-    }
-
-    // Create and load script
-    const script = document.createElement('script');
-    script.id = 'paystack-inline-js';
-    script.src = 'https://js.paystack.co/v1/inline.js';
-    script.async = true;
-
-    script.onload = () => resolve();
-    script.onerror = () => reject(new Error('Failed to load Paystack script'));
-
-    document.head.appendChild(script);
-  });
-};
-
-// Initialize Paystack inline payment
+// Initialize Paystack inline popup in browser
 export const initializePaystackInline = async (options: {
   email: string;
   amount: number;
   reference: string;
   onSuccess: (response: PaystackResponse) => void;
   onClose: () => void;
-  metadata?: Record<string, any>;
+  metadata?: Record<string, unknown>;
 }): Promise<void> => {
-  console.log({ type: typeof options.onSuccess });
   try {
-    // Ensure Paystack script is loaded
-    await loadPaystackScript();
+    const loaded = await loadPaystackScript();
+    if (!loaded || !window.PaystackPop) {
+      throw new Error('Failed to load Paystack checkout script');
+    }
 
-    // Validate amount
-    const validation = validatePaymentAmount(options.amount);
+    const validation = validatePaymentAmount(convertToKobo(options.amount));
     if (!validation.isValid) {
       throw new Error(validation.error);
     }
 
-    // Setup Paystack inline
     const handler = window.PaystackPop.setup({
       key: paystackConfig.publicKey,
       email: options.email,
@@ -245,39 +297,9 @@ export const initializePaystackInline = async (options: {
       onClose: options.onClose,
     });
 
-    // Open payment modal
     handler.openIframe();
   } catch (error) {
     console.error('Paystack inline initialization error:', error);
     throw error;
   }
-};
-
-// Validate payment amount
-export const validatePaymentAmount = (amount: number): { isValid: boolean; error?: string } => {
-  if (amount <= 0) {
-    return { isValid: false, error: 'Amount must be greater than zero' };
-  }
-
-  if (amount < 1) {
-    return { isValid: false, error: 'Minimum payment amount is ₦1' };
-  }
-
-  if (amount > 10000000) {
-    return { isValid: false, error: 'Maximum payment amount is ₦10,000,000' };
-  }
-
-  return { isValid: true };
-};
-
-// Format currency for display
-export const formatCurrency = (amount: number, currency: string = 'NGN'): string => {
-  const formatter = new Intl.NumberFormat('en-NG', {
-    style: 'currency',
-    currency: currency,
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 2,
-  });
-
-  return formatter.format(amount);
 };

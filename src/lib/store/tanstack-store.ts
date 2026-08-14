@@ -15,10 +15,10 @@ import type {
 
 export const globalStore = new Store<GlobalState>(getInitialState());
 
-export function useGlobalStore<T>(
-  selector?: (state: GlobalState) => T,
-): T extends undefined ? GlobalState : T {
-  return useStore(globalStore, (state) => (selector ? selector(state) : state)) as any;
+export function useGlobalStore(): GlobalState;
+export function useGlobalStore<T>(selector: (state: GlobalState) => T): T;
+export function useGlobalStore<T>(selector?: (state: GlobalState) => T): T | GlobalState {
+  return useStore(globalStore, (state) => (selector ? selector(state) : state));
 }
 
 export function useCartState(): CartState {

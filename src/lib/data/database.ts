@@ -703,7 +703,7 @@ export async function updateOrderInDb(
     const [updatedRecord] = await db
       .update(orders)
       .set({
-        ...(updates as any),
+        ...(updates as Partial<typeof orders.$inferInsert>),
         updatedAt: new Date(),
       })
       .where(or(eq(orders.id, identifier), eq(orders.orderNumber, identifier)))

@@ -220,23 +220,23 @@ export function MobileFormSection({
   );
 }
 
-export function MobileActionButton({
+interface MobileButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+  children: React.ReactNode;
+  variant?: 'primary' | 'secondary' | 'success' | 'danger';
+  fullWidth?: boolean;
+  loading?: boolean;
+}
+
+export function MobileButton({
   children,
   onClick,
   disabled = false,
   variant = 'primary',
   fullWidth = true,
   loading = false,
+  className = '',
   ...props
-}: {
-  children: React.ReactNode;
-  onClick?: () => void;
-  disabled?: boolean;
-  variant?: 'primary' | 'secondary' | 'success' | 'danger';
-  fullWidth?: boolean;
-  loading?: boolean;
-  [key: string]: any;
-}) {
+}: MobileButtonProps) {
   const getVariantClasses = () => {
     switch (variant) {
       case 'primary':

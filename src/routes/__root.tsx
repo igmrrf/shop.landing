@@ -5,7 +5,6 @@ import {
   Link,
   Outlet,
   Scripts,
-  ScrollRestoration,
 } from '@tanstack/react-router';
 import GlobalCartSidebar from '@/components/GlobalCartSidebar';
 import NotificationSystem from '@/components/ui/NotificationSystem';
@@ -94,7 +93,6 @@ function RootComponent() {
             <NotificationSystem />
           </GlobalStateProvider>
         </StateErrorBoundary>
-        <ScrollRestoration />
         <Scripts />
       </body>
     </html>

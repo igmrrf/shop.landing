@@ -70,7 +70,11 @@ vi.mock('@/hooks/useWhatsApp', () => ({
 // Mock TanStack router
 vi.mock('@tanstack/react-router', () => ({
   useNavigate: () => vi.fn(),
-  Link: ({ children, ...props }: any) => React.createElement('a', props, children),
+  Link: ({
+    children,
+    ...props
+  }: React.AnchorHTMLAttributes<HTMLAnchorElement> & { children?: React.ReactNode }) =>
+    React.createElement('a', props, children),
 }));
 
 describe('Checkout UI Components', () => {

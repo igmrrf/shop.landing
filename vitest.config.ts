@@ -1,3 +1,4 @@
+import viteReact from '@vitejs/plugin-react';
 import tsConfigPaths from 'vite-tsconfig-paths';
 import { defineConfig } from 'vitest/config';
 
@@ -6,6 +7,7 @@ export default defineConfig({
     tsConfigPaths({
       projects: ['./tsconfig.json'],
     }),
+    viteReact(),
   ],
   test: {
     globals: true,

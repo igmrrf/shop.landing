@@ -63,7 +63,7 @@ export default function OrderStatusUpdate({
     setIsUpdating(true);
 
     try {
-      const updates: any = {};
+      const updates: Record<string, unknown> = {};
 
       if (formData.status !== currentStatus) {
         updates.status = formData.status;

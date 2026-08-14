@@ -1,11 +1,12 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { useWhatsApp } from '@/hooks/useWhatsApp';
+import type { Product } from '@/lib/types';
 
 interface Props {
   children: ReactNode;
   fallback?: ReactNode;
   onError?: (error: Error, errorInfo: ErrorInfo) => void;
-  cartItems?: Array<{ product: any; quantity: number }>;
+  cartItems?: Array<{ product: Product; quantity: number }>;
   totalPrice?: number;
 }
 
@@ -75,7 +76,7 @@ class CheckoutErrorBoundaryClass extends Component<Props, State> {
 interface CheckoutErrorFallbackProps {
   error?: Error;
   errorId: string;
-  cartItems?: Array<{ product: any; quantity: number }>;
+  cartItems?: Array<{ product: Product; quantity: number }>;
   totalPrice?: number;
   onRetry: () => void;
 }
