@@ -1,5 +1,3 @@
-'use client';
-
 import { useForm } from '@tanstack/react-form';
 import { useEffect, useRef } from 'react';
 import { AddressErrorBoundary } from '@/components/ui/CheckoutErrorBoundary';

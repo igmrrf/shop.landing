@@ -1,5 +1,3 @@
-'use client';
-
 import { useGlobalState } from '@/lib/store/context';
 import { cn } from '@/lib/utils';
 

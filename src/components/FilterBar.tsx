@@ -1,5 +1,3 @@
-'use client';
-
 import { useEffect, useState } from 'react';
 import DualRangeSlider from '@/components/ui/DualRangeSlider';
 import { useGlobalState } from '@/lib/store';

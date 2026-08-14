@@ -1,5 +1,3 @@
-'use client';
-
 import { useGlobalState } from '@/lib/store/context';
 import type { Product } from '@/lib/types';
 import { LoadingButton } from './ui/Skeleton';

@@ -1,5 +1,3 @@
-'use client';
-
 import { useState } from 'react';
 import type { Product } from '@/lib/types';
 import ProductCard from './ProductCard';

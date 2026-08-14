@@ -1,5 +1,3 @@
-'use client';
-
 import { useEffect, useState } from 'react';
 import { useGlobalState } from '@/lib/store/context';
 import { formatPrice } from '@/lib/utils';

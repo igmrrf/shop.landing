@@ -1,5 +1,3 @@
-'use client';
-
 import { useWhatsApp } from '@/hooks/useWhatsApp';
 import { useGlobalState } from '@/lib/store/context';
 import { formatPrice } from '@/lib/utils';

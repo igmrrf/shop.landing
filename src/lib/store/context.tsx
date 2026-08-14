@@ -1,5 +1,3 @@
-'use client';
-
 import { useStore } from '@tanstack/react-store';
 import { createContext, type ReactNode, useContext, useEffect, useState } from 'react';
 import { useHydrateState, usePersistState } from '@/lib/storage';

@@ -1,5 +1,3 @@
-'use client';
-
 import { useState } from 'react';
 import AddressForm from '@/components/AddressForm';
 import PaymentSection from '@/components/PaymentSection';

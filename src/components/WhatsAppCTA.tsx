@@ -1,5 +1,3 @@
-'use client';
-
 import { useState } from 'react';
 import { useWhatsApp } from '@/hooks/useWhatsApp';
 import { useGlobalState } from '@/lib/store/context';

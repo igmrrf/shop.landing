@@ -1,5 +1,3 @@
-'use client';
-
 import { Link } from '@tanstack/react-router';
 import { useRef, useState } from 'react';
 import AddToCartButton from '@/components/AddToCartButton';

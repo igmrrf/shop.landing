@@ -1,5 +1,3 @@
-'use client';
-
 import { useGlobalState } from '@/lib/store/context';
 import { formatPrice } from '@/lib/utils';
 import CartWhatsAppCTA from './CartWhatsAppCTA';
