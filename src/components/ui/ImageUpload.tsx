@@ -62,9 +62,11 @@ export default function ImageUpload({ images, onChange, error, maxImages = 5 }: 
   const uploadToCloudinary = async (file: File) => {
     const cloudName = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
     const uploadPreset = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET;
-    
+
     if (!cloudName || !uploadPreset) {
-      throw new Error('Cloudinary configuration is missing. Please set VITE_CLOUDINARY_CLOUD_NAME and VITE_CLOUDINARY_UPLOAD_PRESET in your environment.');
+      throw new Error(
+        'Cloudinary configuration is missing. Please set VITE_CLOUDINARY_CLOUD_NAME and VITE_CLOUDINARY_UPLOAD_PRESET in your environment.',
+      );
     }
 
     const formData = new FormData();
@@ -89,17 +91,16 @@ export default function ImageUpload({ images, onChange, error, maxImages = 5 }: 
     try {
       setUploadingIndex(index);
       const url = await uploadToCloudinary(file);
-      
+
       const newImages = [...images];
       newImages[index] = url;
-      
+
       const cleanedImages = newImages.filter((img) => img !== '').slice(0, maxImages);
       if (newImages.length > cleanedImages.length) {
-         onChange(newImages);
+        onChange(newImages);
       } else {
-         onChange(cleanedImages);
+        onChange(cleanedImages);
       }
-
     } catch (err) {
       console.error('Upload error:', err);
       alert(err instanceof Error ? err.message : 'Upload failed');
@@ -121,8 +122,18 @@ export default function ImageUpload({ images, onChange, error, maxImages = 5 }: 
       {images.length === 0 && (
         <div className="text-center py-8 border-2 border-dashed border-gray-300 rounded-lg bg-gray-50">
           <div className="text-gray-500 mb-2">
-            <svg className="w-12 h-12 mx-auto mb-2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            <svg
+              className="w-12 h-12 mx-auto mb-2 text-gray-400"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={1}
+                d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
+              />
             </svg>
             <p className="text-sm">No images added yet</p>
             <p className="text-xs text-gray-400 mt-1">Add at least one product image</p>
@@ -150,7 +161,9 @@ export default function ImageUpload({ images, onChange, error, maxImages = 5 }: 
               value={image}
               onChange={(e) => handleImageChange(index, e.target.value)}
               placeholder="https://example.com/image.jpg"
-              className={getFieldClassName('w-full px-3 py-2 border rounded-lg focus:ring-2 text-sm')}
+              className={getFieldClassName(
+                'w-full px-3 py-2 border rounded-lg focus:ring-2 text-sm',
+              )}
             />
             {urlErrors[index] && <p className="mt-1 text-xs text-red-600">{urlErrors[index]}</p>}
           </div>

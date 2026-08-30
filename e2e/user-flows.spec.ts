@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 
 test.describe('E2E User Flows', () => {
   test('Complete purchase flow: browse, add to cart, checkout', async ({ page }) => {
@@ -26,7 +26,7 @@ test.describe('E2E User Flows', () => {
 
     // Click "Checkout" in the cart sidebar
     const checkoutButton = page.getByRole('button', { name: /proceed to checkout/i });
-    await checkoutButton.evaluate(node => node.click());
+    await checkoutButton.evaluate((node) => node.click());
 
     // Wait for navigation to checkout page
     await expect(page).toHaveURL(/\/checkout/);

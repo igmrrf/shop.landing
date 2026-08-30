@@ -1,7 +1,7 @@
-import { describe, expect, it, beforeEach } from 'vitest';
-import { globalStore, storeActions } from '../tanstack-store';
-import { getInitialState } from '../reducers';
+import { beforeEach, describe, expect, it } from 'vitest';
 import type { Product } from '@/lib/types';
+import { getInitialState } from '../reducers';
+import { globalStore, storeActions } from '../tanstack-store';
 
 const mockProduct: Product = {
   id: 'prod-1',
@@ -27,7 +27,7 @@ describe('Global Store Actions - User Flows', () => {
   describe('Cart Flow', () => {
     it('should add a product to the cart', () => {
       storeActions.addToCart(mockProduct, 1);
-      
+
       const state = globalStore.state;
       expect(state.cart.items).toHaveLength(1);
       expect(state.cart.items[0].productId).toBe('prod-1');
@@ -39,7 +39,7 @@ describe('Global Store Actions - User Flows', () => {
     it('should increment quantity if product already exists in cart', () => {
       storeActions.addToCart(mockProduct, 1);
       storeActions.addToCart(mockProduct, 2);
-      
+
       const state = globalStore.state;
       expect(state.cart.items).toHaveLength(1);
       expect(state.cart.items[0].quantity).toBe(3);
@@ -50,7 +50,7 @@ describe('Global Store Actions - User Flows', () => {
     it('should update cart item quantity directly', () => {
       storeActions.addToCart(mockProduct, 1);
       storeActions.updateCartItemQuantity('prod-1', 5);
-      
+
       const state = globalStore.state;
       expect(state.cart.items[0].quantity).toBe(5);
       expect(state.cart.totalItems).toBe(5);
@@ -60,7 +60,7 @@ describe('Global Store Actions - User Flows', () => {
     it('should remove item from cart if quantity is updated to 0', () => {
       storeActions.addToCart(mockProduct, 1);
       storeActions.updateCartItemQuantity('prod-1', 0);
-      
+
       const state = globalStore.state;
       expect(state.cart.items).toHaveLength(0);
       expect(state.cart.totalItems).toBe(0);
@@ -70,7 +70,7 @@ describe('Global Store Actions - User Flows', () => {
     it('should remove a product from the cart completely', () => {
       storeActions.addToCart(mockProduct, 1);
       storeActions.removeFromCart('prod-1');
-      
+
       const state = globalStore.state;
       expect(state.cart.items).toHaveLength(0);
     });
@@ -78,7 +78,7 @@ describe('Global Store Actions - User Flows', () => {
     it('should clear the entire cart', () => {
       storeActions.addToCart(mockProduct, 5);
       storeActions.clearCart();
-      
+
       const state = globalStore.state;
       expect(state.cart.items).toHaveLength(0);
       expect(state.cart.totalItems).toBe(0);
@@ -141,7 +141,7 @@ describe('Global Store Actions - User Flows', () => {
     it('should track recently viewed products', () => {
       storeActions.addToRecentlyViewed('prod-1');
       storeActions.addToRecentlyViewed('prod-2');
-      
+
       const state = globalStore.state;
       expect(state.userPreferences.recentlyViewed).toEqual(['prod-2', 'prod-1']);
     });
@@ -150,7 +150,7 @@ describe('Global Store Actions - User Flows', () => {
       for (let i = 1; i <= 15; i++) {
         storeActions.addToRecentlyViewed(`prod-${i}`);
       }
-      
+
       const state = globalStore.state;
       expect(state.userPreferences.recentlyViewed).toHaveLength(10);
       // Most recent should be at the beginning
