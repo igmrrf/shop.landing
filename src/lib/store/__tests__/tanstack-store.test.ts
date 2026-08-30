@@ -6,7 +6,7 @@ import { globalStore, storeActions } from '../tanstack-store';
 const mockProduct: Product = {
   id: 'prod-1',
   name: 'Test Product',
-  brand: 'Test Brand',
+  brand: 'Apple',
   category: 'mobile',
   condition: 'new',
   price: 100,
@@ -14,8 +14,6 @@ const mockProduct: Product = {
   inStock: true,
   description: 'Test description',
   specifications: {},
-  createdAt: new Date(),
-  updatedAt: new Date(),
 };
 
 describe('Global Store Actions - User Flows', () => {
@@ -30,8 +28,8 @@ describe('Global Store Actions - User Flows', () => {
 
       const state = globalStore.state;
       expect(state.cart.items).toHaveLength(1);
-      expect(state.cart.items[0].productId).toBe('prod-1');
-      expect(state.cart.items[0].quantity).toBe(1);
+      expect(state.cart.items[0]?.productId).toBe('prod-1');
+      expect(state.cart.items[0]?.quantity).toBe(1);
       expect(state.cart.totalItems).toBe(1);
       expect(state.cart.totalPrice).toBe(100);
     });
@@ -42,7 +40,7 @@ describe('Global Store Actions - User Flows', () => {
 
       const state = globalStore.state;
       expect(state.cart.items).toHaveLength(1);
-      expect(state.cart.items[0].quantity).toBe(3);
+      expect(state.cart.items[0]?.quantity).toBe(3);
       expect(state.cart.totalItems).toBe(3);
       expect(state.cart.totalPrice).toBe(300);
     });
@@ -52,7 +50,7 @@ describe('Global Store Actions - User Flows', () => {
       storeActions.updateCartItemQuantity('prod-1', 5);
 
       const state = globalStore.state;
-      expect(state.cart.items[0].quantity).toBe(5);
+      expect(state.cart.items[0]?.quantity).toBe(5);
       expect(state.cart.totalItems).toBe(5);
       expect(state.cart.totalPrice).toBe(500);
     });
@@ -99,10 +97,10 @@ describe('Global Store Actions - User Flows', () => {
         lastName: 'Doe',
         email: 'john@example.com',
         phone: '1234567890',
-        address: '123 Test St',
+        street: '123 Test St',
         city: 'Test City',
         state: 'TX',
-        zipCode: '12345',
+        postalCode: '12345',
         country: 'US',
       };
 

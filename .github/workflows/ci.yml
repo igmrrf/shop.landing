@@ -14,11 +14,10 @@ jobs:
       - name: Checkout Code
         uses: actions/checkout@v7
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v7
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
         with:
-          node-version: 22
-          cache: npm
+          version: latest
 
       - name: Setup Biome
         uses: biomejs/setup-biome@v2
@@ -26,13 +25,13 @@ jobs:
           version: latest
 
       - name: Install Dependencies
-        run: npm ci
+        run: bun install --frozen-lockfile
 
       - name: Biome Linter & Formatter Check
         run: biome ci .
 
       - name: Strict Type Check
-        run: npx tsc --noEmit
+        run: bunx tsc --noEmit
 
       - name: Run Test Suite
-        run: npm test
+        run: bun run test

@@ -20,7 +20,7 @@ test.describe('E2E User Flows', () => {
     await addToCartButton.click();
 
     // Verify the cart sidebar appears
-    const cartSidebar = page.getByText('Shopping Cart');
+    await expect(page.getByText('Shopping Cart')).toBeVisible();
     // Wait for the slide-in animation to finish
     await page.waitForTimeout(500);
 
