@@ -60,7 +60,7 @@ class StateErrorBoundary extends Component<Props, State> {
 
     try {
       // Clear potentially corrupted storage data
-      const keysToRemove = ['hikari-cart', 'hikari-user-preferences', 'hikari-ui-state'];
+      const keysToRemove = ['premtech-cart', 'premtech-user-preferences', 'premtech-ui-state'];
 
       keysToRemove.forEach((key) => {
         try {

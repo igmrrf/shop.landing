@@ -4,7 +4,7 @@
   
   <!-- Homepage -->
   <url>
-    <loc>https://hikari-electronics.com/</loc>
+    <loc>https://premtech-ng.vercel.app/</loc>
     <lastmod>2024-12-19</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
@@ -13,64 +13,64 @@
   <!-- Product pages - These would be dynamically generated in a real implementation -->
   <!-- Mobile Phones -->
   <url>
-    <loc>https://hikari-electronics.com/product/iphone-15-pro</loc>
+    <loc>https://premtech-ng.vercel.app/product/iphone-15-pro</loc>
     <lastmod>2024-12-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://picsum.photos/800/800?random=1</image:loc>
       <image:title>iPhone 15 Pro</image:title>
-      <image:caption>Latest iPhone 15 Pro available at Hikari Electronics</image:caption>
+      <image:caption>Latest iPhone 15 Pro available at Premtech Electronics</image:caption>
     </image:image>
   </url>
   
   <url>
-    <loc>https://hikari-electronics.com/product/samsung-galaxy-s24</loc>
+    <loc>https://premtech-ng.vercel.app/product/samsung-galaxy-s24</loc>
     <lastmod>2024-12-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://picsum.photos/800/800?random=2</image:loc>
       <image:title>Samsung Galaxy S24</image:title>
-      <image:caption>Samsung Galaxy S24 smartphone at Hikari Electronics</image:caption>
+      <image:caption>Samsung Galaxy S24 smartphone at Premtech Electronics</image:caption>
     </image:image>
   </url>
   
   <url>
-    <loc>https://hikari-electronics.com/product/google-pixel-8</loc>
+    <loc>https://premtech-ng.vercel.app/product/google-pixel-8</loc>
     <lastmod>2024-12-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://picsum.photos/800/800?random=3</image:loc>
       <image:title>Google Pixel 8</image:title>
-      <image:caption>Google Pixel 8 smartphone available at Hikari</image:caption>
+      <image:caption>Google Pixel 8 smartphone available at Premtech</image:caption>
     </image:image>
   </url>
   
   <!-- Desktop/Laptop pages -->
   <url>
-    <loc>https://hikari-electronics.com/product/macbook-pro-m3</loc>
+    <loc>https://premtech-ng.vercel.app/product/macbook-pro-m3</loc>
     <lastmod>2024-12-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://picsum.photos/800/800?random=4</image:loc>
       <image:title>MacBook Pro M3</image:title>
-      <image:caption>MacBook Pro with M3 chip at Hikari Electronics</image:caption>
+      <image:caption>MacBook Pro with M3 chip at Premtech Electronics</image:caption>
     </image:image>
   </url>
   
   <!-- Monitor pages -->
   <url>
-    <loc>https://hikari-electronics.com/product/lg-ultrawide-monitor</loc>
+    <loc>https://premtech-ng.vercel.app/product/lg-ultrawide-monitor</loc>
     <lastmod>2024-12-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://picsum.photos/800/800?random=5</image:loc>
       <image:title>LG UltraWide Monitor</image:title>
-      <image:caption>LG UltraWide monitor for productivity at Hikari</image:caption>
+      <image:caption>LG UltraWide monitor for productivity at Premtech</image:caption>
     </image:image>
   </url>
   

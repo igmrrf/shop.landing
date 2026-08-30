@@ -78,10 +78,10 @@ export interface StorageConfig {
 
 // Default storage keys
 export const STORAGE_KEYS = {
-  CART: 'hikari-cart',
-  USER_PREFERENCES: 'hikari-preferences',
-  UI_STATE: 'hikari-ui-state',
-  GLOBAL_STATE: 'hikari-global-state',
+  CART: 'premtech-cart',
+  USER_PREFERENCES: 'premtech-preferences',
+  UI_STATE: 'premtech-ui-state',
+  GLOBAL_STATE: 'premtech-global-state',
 } as const;
 
 export type StorageKey = (typeof STORAGE_KEYS)[keyof typeof STORAGE_KEYS];

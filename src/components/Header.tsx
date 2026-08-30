@@ -78,7 +78,7 @@ export default function Header({ currentFilters, onFiltersChange }: HeaderProps)
               <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
                 <span className="text-white font-bold text-sm">H</span>
               </div>
-              <h1 className="text-xl font-bold text-gray-900">Hikari</h1>
+              <h1 className="text-xl font-bold text-gray-900">Premtech</h1>
             </Link>
           </div>
 

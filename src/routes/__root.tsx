@@ -21,11 +21,11 @@ export const Route = createRootRouteWithContext<RouterContext>()({
     meta: [
       { charSet: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-      { title: 'Hikari - Premium Tech Reimagined' },
+      { title: 'Premtech - Premium Tech Reimagined' },
       {
         name: 'description',
         content:
-          'Discover premium electronics including smartphones, desktops, laptops, and displays from top brands at Hikari.',
+          'Discover premium electronics including smartphones, desktops, laptops, and displays from top brands at Premtech.',
       },
     ],
     links: [

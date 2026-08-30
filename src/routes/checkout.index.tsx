@@ -7,8 +7,8 @@ import { useGlobalState } from '@/lib/store/context';
 export const Route = createFileRoute('/checkout/')({
   head: () => ({
     meta: [
-      { title: 'Checkout | Hikari' },
-      { name: 'description', content: 'Secure checkout for your order at Hikari.' },
+      { title: 'Checkout | Premtech' },
+      { name: 'description', content: 'Secure checkout for your order at Premtech.' },
     ],
   }),
   component: CheckoutPage,

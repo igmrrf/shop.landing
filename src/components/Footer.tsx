@@ -21,12 +21,12 @@ interface CompanyInfo {
 }
 
 const companyInfo: CompanyInfo = {
-  name: 'Hikari Electronics',
+  name: 'Premtech Electronics',
   description:
     'Your trusted partner for premium electronics and mobile devices. We specialize in new and certified pre-owned smartphones, desktops, and monitors from top brands like Apple, Samsung, Google, and LG.',
   address: 'Lagos, Nigeria',
   phone: WHATSAPP_CONFIG.phoneNumber,
-  email: 'info@hikarielectronics.ng',
+  email: 'info@premtech.ng',
   businessHours: {
     weekdays: 'Monday - Friday: 9:00 AM - 7:00 PM',
     saturday: 'Saturday: 10:00 AM - 6:00 PM',
@@ -34,9 +34,9 @@ const companyInfo: CompanyInfo = {
   },
   socialMedia: {
     whatsapp: `https://wa.me/${WHATSAPP_CONFIG.phoneNumber}`,
-    facebook: 'https://facebook.com/hikarielectronics',
-    instagram: 'https://instagram.com/hikarielectronics',
-    twitter: 'https://twitter.com/hikarielectronics',
+    facebook: 'https://facebook.com/premtech',
+    instagram: 'https://instagram.com/premtech',
+    twitter: 'https://twitter.com/premtech',
   },
 };
 

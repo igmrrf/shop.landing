@@ -39,7 +39,7 @@
     </g>
     
     <!-- Brand name -->
-    <text x="-120" y="-20" font-family="Arial, sans-serif" font-size="64" font-weight="bold" fill="white" text-anchor="middle">Hikari</text>
+    <text x="-120" y="-20" font-family="Arial, sans-serif" font-size="64" font-weight="bold" fill="white" text-anchor="middle">Premtech</text>
     
     <!-- Tagline -->
     <text x="-120" y="20" font-family="Arial, sans-serif" font-size="28" fill="#d1d5db" text-anchor="middle">Electronics Store</text>

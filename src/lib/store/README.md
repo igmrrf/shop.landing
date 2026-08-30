@@ -1,6 +1,6 @@
 # Global State Management
 
-This directory contains the global state management system for the Hikari product showcase application.
+This directory contains the global state management system for the Premtech product showcase application.
 
 ## Structure
 

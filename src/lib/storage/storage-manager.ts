@@ -16,13 +16,13 @@ export class StorageManager {
   constructor() {
     // Initialize IndexedDB adapter
     this.primaryAdapter = new IndexedDBAdapter({
-      dbName: 'hikari-store',
+      dbName: 'premtech-store',
       version: 1,
       storeName: 'app-data',
     });
 
     // Initialize localStorage fallback
-    this.fallbackAdapter = new LocalStorageAdapter('hikari-', 80);
+    this.fallbackAdapter = new LocalStorageAdapter('premtech-', 80);
   }
 
   /**

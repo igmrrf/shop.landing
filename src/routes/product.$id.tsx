@@ -31,12 +31,12 @@ export const Route = createFileRoute('/product/$id')({
   head: ({ loaderData }) => {
     if (!loaderData?.product) {
       return {
-        meta: [{ title: 'Product Not Found | Hikari' }],
+        meta: [{ title: 'Product Not Found | Premtech' }],
       };
     }
 
     const product = loaderData.product;
-    const title = `${product.name} - ${product.brand} | Hikari`;
+    const title = `${product.name} - ${product.brand} | Premtech`;
     const description = `${product.description} Available in ${product.condition} condition for $${product.price}.`;
 
     return {
@@ -85,8 +85,8 @@ function ProductDetailPage() {
           : 'https://schema.org/UsedCondition',
       seller: {
         '@type': 'Organization',
-        name: 'Hikari',
-        url: 'https://hikari-electronics.com',
+        name: 'Premtech',
+        url: 'https://premtech-ng.vercel.app',
       },
       priceValidUntil: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
     },

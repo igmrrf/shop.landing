@@ -15,8 +15,8 @@ export const Route = createFileRoute('/checkout/success')({
   loaderDeps: ({ search }) => search,
   head: () => ({
     meta: [
-      { title: 'Order Confirmed | Hikari' },
-      { name: 'description', content: 'Thank you for your purchase at Hikari.' },
+      { title: 'Order Confirmed | Premtech' },
+      { name: 'description', content: 'Thank you for your purchase at Premtech.' },
     ],
   }),
   loader: async ({ deps, context }) => {

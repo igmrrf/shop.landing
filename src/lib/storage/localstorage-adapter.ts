@@ -8,7 +8,7 @@ export class LocalStorageAdapter implements StorageAdapter {
   private keyPrefix: string;
   private maxQuotaPercentage: number;
 
-  constructor(keyPrefix: string = 'hikari-', maxQuotaPercentage: number = 80) {
+  constructor(keyPrefix: string = 'premtech-', maxQuotaPercentage: number = 80) {
     this.keyPrefix = keyPrefix;
     this.maxQuotaPercentage = maxQuotaPercentage;
   }
@@ -23,7 +23,7 @@ export class LocalStorageAdapter implements StorageAdapter {
       }
 
       // Test localStorage functionality
-      const testKey = '__hikari_test__';
+      const testKey = '__premtech_test__';
       localStorage.setItem(testKey, 'test');
       localStorage.removeItem(testKey);
       return true;

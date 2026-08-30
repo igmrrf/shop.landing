@@ -3,7 +3,7 @@ import { createFileRoute, Outlet } from '@tanstack/react-router';
 export const Route = createFileRoute('/admin')({
   head: () => ({
     meta: [
-      { title: 'Admin - Hikari Electronics' },
+      { title: 'Admin - Premtech Electronics' },
       { name: 'robots', content: 'noindex, nofollow' },
     ],
   }),

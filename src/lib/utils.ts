@@ -600,7 +600,7 @@ export function generateCartWhatsAppMessage(
     return "Hi! I'd like to know more about your products. Can you help me?";
   }
 
-  let message = "Hi! I'm interested in purchasing the following items from Hikari:\n\n";
+  let message = "Hi! I'm interested in purchasing the following items from Premtech:\n\n";
   message += '📱 *ORDER DETAILS*\n';
   message += '━━━━━━━━━━━━━━━━━━━━\n\n';
 

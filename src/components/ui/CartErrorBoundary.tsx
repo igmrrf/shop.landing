@@ -50,8 +50,8 @@ class CartErrorBoundary extends Component<Props, State> {
   private handleClearCart = () => {
     try {
       // Clear cart data from localStorage as a recovery mechanism
-      localStorage.removeItem('hikari-cart');
-      localStorage.removeItem('hikari-user-preferences');
+      localStorage.removeItem('premtech-cart');
+      localStorage.removeItem('premtech-user-preferences');
 
       // Reload the page to reset state
       window.location.reload();
